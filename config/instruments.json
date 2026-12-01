@@ -1,0 +1,313 @@
+{
+ "format": "surgical-instrument-config",
+ "config_version": 1,
+ "revision": 2,
+ "updated_at": "2026-12-01T07:02:26Z",
+ "categories": [
+  {
+   "id": "forceps",
+   "name": "Forceps",
+   "parent": null,
+   "description": "",
+   "archived": false
+  },
+  {
+   "id": "scissors",
+   "name": "Scissors",
+   "parent": null,
+   "description": "",
+   "archived": false
+  },
+  {
+   "id": "needle_holders",
+   "name": "Needle holders",
+   "parent": null,
+   "description": "",
+   "archived": false
+  },
+  {
+   "id": "retractors",
+   "name": "Retractors",
+   "parent": null,
+   "description": "",
+   "archived": false
+  },
+  {
+   "id": "probes",
+   "name": "Probes",
+   "parent": null,
+   "description": "",
+   "archived": false
+  },
+  {
+   "id": "other",
+   "name": "Other instruments",
+   "parent": null,
+   "description": "",
+   "archived": false
+  }
+ ],
+ "keypoint_schemas": [
+  {
+   "id": "ring_forceps",
+   "name": "Ring-handled (handle + tip)",
+   "version": 1,
+   "description": "Two keypoints for ring-handled instruments. Compatible with the legacy points.json convention (handle = counting point, tip = jaw end).",
+   "keypoints": [
+    {
+     "id": "handle",
+     "name": "Handle",
+     "description": "Midpoint between the two finger rings belonging to the SAME instrument. Check that both rings belong to this instrument before clicking.",
+     "color": "#0b84f3",
+     "shortcut": "2",
+     "required": true
+    },
+    {
+     "id": "tip",
+     "name": "Tip",
+     "description": "Distal endpoint of the jaws (the very end, not mid-jaw).",
+     "color": "#e5484d",
+     "shortcut": "1",
+     "required": true
+    }
+   ],
+   "counting_keypoint": "handle",
+   "skeleton": [
+    [
+     "handle",
+     "tip"
+    ]
+   ],
+   "symmetric_pairs": [],
+   "allow_coincident": [],
+   "legacy_fields": {
+    "handle": "handle",
+    "tip": "tip"
+   },
+   "history": []
+  },
+  {
+   "id": "thumb_forceps",
+   "name": "Thumb forceps (base + grip + 2 tips)",
+   "version": 1,
+   "description": "Four keypoints for tweezer-like forceps joined at the proximal end.",
+   "keypoints": [
+    {
+     "id": "base",
+     "name": "Base",
+     "description": "Centre of the joined proximal end.",
+     "color": "#7c3aed",
+     "shortcut": "1",
+     "required": true
+    },
+    {
+     "id": "grip_center",
+     "name": "Grip centre",
+     "description": "Midpoint between both arms at the longitudinal centre of the gripping (serrated) region.",
+     "color": "#0ea5a4",
+     "shortcut": "2",
+     "required": true
+    },
+    {
+     "id": "tip_a",
+     "name": "Tip A",
+     "description": "Distal endpoint of the first arm. If the arms cannot be told apart, either tip may be A (Tip A/B are interchangeable).",
+     "color": "#f97316",
+     "shortcut": "3",
+     "required": true
+    },
+    {
+     "id": "tip_b",
+     "name": "Tip B",
+     "description": "Distal endpoint of the second arm. For closed forceps Tip B may be placed on the same point as Tip A.",
+     "color": "#eab308",
+     "shortcut": "4",
+     "required": true
+    }
+   ],
+   "counting_keypoint": "base",
+   "skeleton": [
+    [
+     "base",
+     "grip_center"
+    ],
+    [
+     "grip_center",
+     "tip_a"
+    ],
+    [
+     "grip_center",
+     "tip_b"
+    ]
+   ],
+   "symmetric_pairs": [
+    [
+     "tip_a",
+     "tip_b"
+    ]
+   ],
+   "allow_coincident": [
+    [
+     "tip_a",
+     "tip_b"
+    ]
+   ],
+   "legacy_fields": {
+    "base": "handle"
+   },
+   "history": []
+  },
+  {
+   "id": "mayo_scissors",
+   "name": "Mayo scissors keypoints",
+   "version": 1,
+   "description": "",
+   "keypoints": [
+    {
+     "id": "pivot",
+     "name": "Pivot",
+     "description": "Centre of the screw joint where the two blades cross.",
+     "color": "#2563eb",
+     "shortcut": "1",
+     "required": true
+    },
+    {
+     "id": "ring_1",
+     "name": "Ring 1",
+     "description": "Centre of the first finger ring.",
+     "color": "#dc2626",
+     "shortcut": "2",
+     "required": true
+    },
+    {
+     "id": "ring_2",
+     "name": "Ring 2",
+     "description": "Centre of the second finger ring (same instrument!).",
+     "color": "#16a34a",
+     "shortcut": "3",
+     "required": true
+    },
+    {
+     "id": "tip_1",
+     "name": "Tip 1",
+     "description": "Distal end of the first blade.",
+     "color": "#f59e0b",
+     "shortcut": "4",
+     "required": true
+    },
+    {
+     "id": "tip_2",
+     "name": "Tip 2",
+     "description": "Distal end of the second blade. May coincide with Tip 1 when closed.",
+     "color": "#7c3aed",
+     "shortcut": "5",
+     "required": true
+    }
+   ],
+   "counting_keypoint": "pivot",
+   "skeleton": [
+    [
+     "ring_1",
+     "pivot"
+    ],
+    [
+     "ring_2",
+     "pivot"
+    ],
+    [
+     "pivot",
+     "tip_1"
+    ],
+    [
+     "pivot",
+     "tip_2"
+    ]
+   ],
+   "symmetric_pairs": [
+    [
+     "ring_1",
+     "ring_2"
+    ],
+    [
+     "tip_1",
+     "tip_2"
+    ]
+   ],
+   "allow_coincident": [
+    [
+     "tip_1",
+     "tip_2"
+    ]
+   ],
+   "legacy_fields": {
+    "pivot": "handle"
+   },
+   "history": []
+  }
+ ],
+ "instrument_types": [
+  {
+   "id": "ring_handled_forceps",
+   "name": "Ring-handled forceps",
+   "category": "forceps",
+   "keypoint_schema": "ring_forceps",
+   "color": "#0b84f3",
+   "description": "Scissor-like forceps with two finger rings (e.g. Kelly, Pean, sponge forceps).",
+   "instructions": "One instance per physical instrument. Click the handle (between the rings of the same instrument) first, then the tip. Packed trays: use the same rules; mark a keypoint occluded (Shift+click or O) when it is hidden but its position is reliably inferable, or unlabelled (U) when it is not.",
+   "subtypes": [
+    {
+     "id": "straight",
+     "name": "Straight"
+    },
+    {
+     "id": "curved",
+     "name": "Curved"
+    }
+   ],
+   "reference_images": [],
+   "archived": false
+  },
+  {
+   "id": "thumb_forceps",
+   "name": "Thumb forceps",
+   "category": "forceps",
+   "keypoint_schema": "thumb_forceps",
+   "color": "#7c3aed",
+   "description": "Tweezer-like forceps (two arms joined at the proximal end).",
+   "instructions": "Click Base, Grip centre, Tip A, Tip B. Closed forceps: Tip A and Tip B may coincide. Partially open: click each tip where it actually is.",
+   "subtypes": [
+    {
+     "id": "toothed",
+     "name": "Toothed"
+    },
+    {
+     "id": "non_toothed",
+     "name": "Non-toothed"
+    }
+   ],
+   "reference_images": [],
+   "archived": false
+  },
+  {
+   "id": "mayo_scissors",
+   "name": "Mayo scissors",
+   "category": "scissors",
+   "keypoint_schema": "mayo_scissors",
+   "color": "#16a34a",
+   "description": "Ring-handled scissors: two finger rings, a screw pivot and two blades.",
+   "instructions": "Click Pivot first (the screw where the blades cross), then the centre of each finger ring, then each blade tip. Closed scissors: the two tips may coincide (Alt+click or the =Tip 1 button).",
+   "subtypes": [
+    {
+     "id": "straight",
+     "name": "Straight"
+    },
+    {
+     "id": "curved",
+     "name": "Curved"
+    }
+   ],
+   "reference_images": [],
+   "archived": false
+  }
+ ]
+}

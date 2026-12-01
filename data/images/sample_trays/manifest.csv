@@ -1,0 +1,6 @@
+image,ring_handled_forceps,thumb_forceps,mayo_scissors,arrangement,viewpoint,notes
+tray_01.png,1,1,1,spread_out,overhead,one of each type
+tray_02.png,0,2,1,spread_out,overhead,closed thumb forceps and closed scissors (coincident tips)
+tray_03.png,3,0,1,packed,overhead,three ring forceps side by side plus scissors
+tray_04.png,1,1,2,partially_overlapping,overhead,instruments crossing each other
+tray_05.png,0,0,2,spread_out,overhead,"two scissors, no forceps"

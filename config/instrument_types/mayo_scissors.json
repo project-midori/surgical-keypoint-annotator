@@ -1,0 +1,21 @@
+{
+  "id": "mayo_scissors",
+  "name": "Mayo scissors",
+  "category": "scissors",
+  "color": "#16a34a",
+  "description": "Ring-handled scissors: two finger rings, a screw pivot and two blades.",
+  "instructions": "Click Pivot first (the screw where the blades cross), then the centre of each finger ring, then each blade tip. Closed scissors: the two tips may coincide (Alt+click or the =Tip 1 button).",
+  "subtypes": ["straight", "curved"],
+  "keypoints": [
+    {"id": "pivot",  "name": "Pivot",  "description": "Centre of the screw joint where the two blades cross.", "shortcut": "1"},
+    {"id": "ring_1", "name": "Ring 1", "description": "Centre of the first finger ring.", "shortcut": "2"},
+    {"id": "ring_2", "name": "Ring 2", "description": "Centre of the second finger ring (same instrument!).", "shortcut": "3"},
+    {"id": "tip_1",  "name": "Tip 1",  "description": "Distal end of the first blade.", "shortcut": "4"},
+    {"id": "tip_2",  "name": "Tip 2",  "description": "Distal end of the second blade. May coincide with Tip 1 when closed.", "shortcut": "5"}
+  ],
+  "counting_keypoint": "pivot",
+  "skeleton": [["ring_1", "pivot"], ["ring_2", "pivot"], ["pivot", "tip_1"], ["pivot", "tip_2"]],
+  "interchangeable": [["ring_1", "ring_2"], ["tip_1", "tip_2"]],
+  "may_coincide": [["tip_1", "tip_2"]],
+  "legacy_fields": {"pivot": "handle"}
+}

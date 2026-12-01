@@ -1,0 +1,619 @@
+{
+ "format": "surgical-instrument-annotations",
+ "schema_version": "2.0",
+ "revision": 0,
+ "updated_at": "2026-12-01T07:02:55Z",
+ "dataset": {
+  "id": "sample_trays",
+  "name": "Sample trays (3 instrument types, exact counts)"
+ },
+ "images": {
+  "data/images/sample_trays/tray_01.png": {
+   "image_id": "sample_trays/tray_01",
+   "width": 1200,
+   "height": 900,
+   "expected_count": null,
+   "expected_count_source": null,
+   "expected_count_by_category": {},
+   "expected_count_by_type": {},
+   "arrangement": "spread_out",
+   "viewpoint": "overhead",
+   "status": "complete",
+   "review_status": "unreviewed",
+   "annotator": null,
+   "reviewer": null,
+   "created_at": "2026-12-01T07:02:57Z",
+   "updated_at": "2026-12-01T07:02:57Z",
+   "notes": "one of each type",
+   "rev": 0,
+   "next_instance": 4,
+   "instances": [
+    {
+     "instance_id": "inst_001",
+     "instrument_type": "ring_handled_forceps",
+     "subtype": null,
+     "keypoint_schema": "ring_forceps",
+     "schema_version": 1,
+     "keypoints": {
+      "handle": {
+       "x": 230,
+       "y": 170,
+       "visibility": 2
+      },
+      "tip": {
+       "x": 1010,
+       "y": 230,
+       "visibility": 2
+      }
+     },
+     "notes": "",
+     "status": "complete",
+     "source": "reference"
+    },
+    {
+     "instance_id": "inst_002",
+     "instrument_type": "thumb_forceps",
+     "subtype": null,
+     "keypoint_schema": "thumb_forceps",
+     "schema_version": 1,
+     "keypoints": {
+      "base": {
+       "x": 200,
+       "y": 470,
+       "visibility": 2
+      },
+      "grip_center": {
+       "x": 689.8,
+       "y": 476.2,
+       "visibility": 2
+      },
+      "tip_a": {
+       "x": 1000,
+       "y": 400,
+       "visibility": 2
+      },
+      "tip_b": {
+       "x": 980,
+       "y": 560,
+       "visibility": 2
+      }
+     },
+     "notes": "",
+     "status": "complete",
+     "source": "reference"
+    },
+    {
+     "instance_id": "inst_003",
+     "instrument_type": "mayo_scissors",
+     "subtype": null,
+     "keypoint_schema": "mayo_scissors",
+     "schema_version": 1,
+     "keypoints": {
+      "pivot": {
+       "x": 640,
+       "y": 760,
+       "visibility": 2
+      },
+      "ring_1": {
+       "x": 409.0,
+       "y": 795.0,
+       "visibility": 2
+      },
+      "ring_2": {
+       "x": 409.0,
+       "y": 725.0,
+       "visibility": 2
+      },
+      "tip_1": {
+       "x": 848.4,
+       "y": 785.6,
+       "visibility": 2
+      },
+      "tip_2": {
+       "x": 848.4,
+       "y": 734.4,
+       "visibility": 2
+      }
+     },
+     "notes": "",
+     "status": "complete",
+     "source": "reference"
+    }
+   ]
+  },
+  "data/images/sample_trays/tray_02.png": {
+   "image_id": "sample_trays/tray_02",
+   "width": 1200,
+   "height": 900,
+   "expected_count": null,
+   "expected_count_source": null,
+   "expected_count_by_category": {},
+   "expected_count_by_type": {},
+   "arrangement": "spread_out",
+   "viewpoint": "overhead",
+   "status": "complete",
+   "review_status": "unreviewed",
+   "annotator": null,
+   "reviewer": null,
+   "created_at": "2026-12-01T07:02:58Z",
+   "updated_at": "2026-12-01T07:02:58Z",
+   "notes": "closed thumb forceps and closed scissors (coincident tips)",
+   "rev": 0,
+   "next_instance": 4,
+   "instances": [
+    {
+     "instance_id": "inst_001",
+     "instrument_type": "thumb_forceps",
+     "subtype": null,
+     "keypoint_schema": "thumb_forceps",
+     "schema_version": 1,
+     "keypoints": {
+      "base": {
+       "x": 180,
+       "y": 160,
+       "visibility": 2
+      },
+      "grip_center": {
+       "x": 663.6,
+       "y": 222.0,
+       "visibility": 2
+      },
+      "tip_a": {
+       "x": 960,
+       "y": 260,
+       "visibility": 2
+      },
+      "tip_b": {
+       "x": 960,
+       "y": 260,
+       "visibility": 2
+      }
+     },
+     "notes": "",
+     "status": "complete",
+     "source": "reference"
+    },
+    {
+     "instance_id": "inst_002",
+     "instrument_type": "thumb_forceps",
+     "subtype": null,
+     "keypoint_schema": "thumb_forceps",
+     "schema_version": 1,
+     "keypoints": {
+      "base": {
+       "x": 200,
+       "y": 420,
+       "visibility": 2
+      },
+      "grip_center": {
+       "x": 686.7,
+       "y": 438.6,
+       "visibility": 2
+      },
+      "tip_a": {
+       "x": 1000,
+       "y": 380,
+       "visibility": 2
+      },
+      "tip_b": {
+       "x": 970,
+       "y": 520,
+       "visibility": 2
+      }
+     },
+     "notes": "",
+     "status": "complete",
+     "source": "reference"
+    },
+    {
+     "instance_id": "inst_003",
+     "instrument_type": "mayo_scissors",
+     "subtype": null,
+     "keypoint_schema": "mayo_scissors",
+     "schema_version": 1,
+     "keypoints": {
+      "pivot": {
+       "x": 640,
+       "y": 730,
+       "visibility": 2
+      },
+      "ring_1": {
+       "x": 409.0,
+       "y": 765.0,
+       "visibility": 2
+      },
+      "ring_2": {
+       "x": 409.0,
+       "y": 695.0,
+       "visibility": 2
+      },
+      "tip_1": {
+       "x": 850.0,
+       "y": 730.0,
+       "visibility": 2
+      },
+      "tip_2": {
+       "x": 850.0,
+       "y": 730.0,
+       "visibility": 2
+      }
+     },
+     "notes": "",
+     "status": "complete",
+     "source": "reference"
+    }
+   ]
+  },
+  "data/images/sample_trays/tray_03.png": {
+   "image_id": "sample_trays/tray_03",
+   "width": 1200,
+   "height": 900,
+   "expected_count": null,
+   "expected_count_source": null,
+   "expected_count_by_category": {},
+   "expected_count_by_type": {},
+   "arrangement": "packed",
+   "viewpoint": "overhead",
+   "status": "complete",
+   "review_status": "unreviewed",
+   "annotator": null,
+   "reviewer": null,
+   "created_at": "2026-12-01T07:02:59Z",
+   "updated_at": "2026-12-01T07:02:59Z",
+   "notes": "three ring forceps side by side plus scissors",
+   "rev": 0,
+   "next_instance": 5,
+   "instances": [
+    {
+     "instance_id": "inst_001",
+     "instrument_type": "ring_handled_forceps",
+     "subtype": null,
+     "keypoint_schema": "ring_forceps",
+     "schema_version": 1,
+     "keypoints": {
+      "handle": {
+       "x": 240,
+       "y": 150,
+       "visibility": 2
+      },
+      "tip": {
+       "x": 1020,
+       "y": 190,
+       "visibility": 2
+      }
+     },
+     "notes": "",
+     "status": "complete",
+     "source": "reference"
+    },
+    {
+     "instance_id": "inst_002",
+     "instrument_type": "ring_handled_forceps",
+     "subtype": null,
+     "keypoint_schema": "ring_forceps",
+     "schema_version": 1,
+     "keypoints": {
+      "handle": {
+       "x": 240,
+       "y": 300,
+       "visibility": 2
+      },
+      "tip": {
+       "x": 1020,
+       "y": 330,
+       "visibility": 2
+      }
+     },
+     "notes": "",
+     "status": "complete",
+     "source": "reference"
+    },
+    {
+     "instance_id": "inst_003",
+     "instrument_type": "ring_handled_forceps",
+     "subtype": null,
+     "keypoint_schema": "ring_forceps",
+     "schema_version": 1,
+     "keypoints": {
+      "handle": {
+       "x": 240,
+       "y": 450,
+       "visibility": 2
+      },
+      "tip": {
+       "x": 1020,
+       "y": 470,
+       "visibility": 2
+      }
+     },
+     "notes": "",
+     "status": "complete",
+     "source": "reference"
+    },
+    {
+     "instance_id": "inst_004",
+     "instrument_type": "mayo_scissors",
+     "subtype": null,
+     "keypoint_schema": "mayo_scissors",
+     "schema_version": 1,
+     "keypoints": {
+      "pivot": {
+       "x": 700,
+       "y": 720,
+       "visibility": 2
+      },
+      "ring_1": {
+       "x": 467.1,
+       "y": 738.8,
+       "visibility": 2
+      },
+      "ring_2": {
+       "x": 472.0,
+       "y": 669.0,
+       "visibility": 2
+      },
+      "tip_1": {
+       "x": 906.1,
+       "y": 760.1,
+       "visibility": 2
+      },
+      "tip_2": {
+       "x": 909.7,
+       "y": 709.0,
+       "visibility": 2
+      }
+     },
+     "notes": "",
+     "status": "complete",
+     "source": "reference"
+    }
+   ]
+  },
+  "data/images/sample_trays/tray_04.png": {
+   "image_id": "sample_trays/tray_04",
+   "width": 1200,
+   "height": 900,
+   "expected_count": null,
+   "expected_count_source": null,
+   "expected_count_by_category": {},
+   "expected_count_by_type": {},
+   "arrangement": "partially_overlapping",
+   "viewpoint": "overhead",
+   "status": "complete",
+   "review_status": "unreviewed",
+   "annotator": null,
+   "reviewer": null,
+   "created_at": "2026-12-01T07:03:00Z",
+   "updated_at": "2026-12-01T07:03:00Z",
+   "notes": "instruments crossing each other",
+   "rev": 0,
+   "next_instance": 5,
+   "instances": [
+    {
+     "instance_id": "inst_001",
+     "instrument_type": "ring_handled_forceps",
+     "subtype": null,
+     "keypoint_schema": "ring_forceps",
+     "schema_version": 1,
+     "keypoints": {
+      "handle": {
+       "x": 260,
+       "y": 640,
+       "visibility": 2
+      },
+      "tip": {
+       "x": 1040,
+       "y": 700,
+       "visibility": 2
+      }
+     },
+     "notes": "",
+     "status": "complete",
+     "source": "reference"
+    },
+    {
+     "instance_id": "inst_002",
+     "instrument_type": "thumb_forceps",
+     "subtype": null,
+     "keypoint_schema": "thumb_forceps",
+     "schema_version": 1,
+     "keypoints": {
+      "base": {
+       "x": 180,
+       "y": 160,
+       "visibility": 2
+      },
+      "grip_center": {
+       "x": 682.2,
+       "y": 432.8,
+       "visibility": 2
+      },
+      "tip_a": {
+       "x": 1000,
+       "y": 560,
+       "visibility": 2
+      },
+      "tip_b": {
+       "x": 980,
+       "y": 640,
+       "visibility": 2
+      }
+     },
+     "notes": "",
+     "status": "complete",
+     "source": "reference"
+    },
+    {
+     "instance_id": "inst_003",
+     "instrument_type": "mayo_scissors",
+     "subtype": null,
+     "keypoint_schema": "mayo_scissors",
+     "schema_version": 1,
+     "keypoints": {
+      "pivot": {
+       "x": 760,
+       "y": 300,
+       "visibility": 2
+      },
+      "ring_1": {
+       "x": 977.6,
+       "y": 385.2,
+       "visibility": 2
+      },
+      "ring_2": {
+       "x": 942.6,
+       "y": 445.8,
+       "visibility": 2
+      },
+      "tip_1": {
+       "x": 592.3,
+       "y": 173.6,
+       "visibility": 2
+      },
+      "tip_2": {
+       "x": 566.7,
+       "y": 217.9,
+       "visibility": 2
+      }
+     },
+     "notes": "",
+     "status": "complete",
+     "source": "reference"
+    },
+    {
+     "instance_id": "inst_004",
+     "instrument_type": "mayo_scissors",
+     "subtype": null,
+     "keypoint_schema": "mayo_scissors",
+     "schema_version": 1,
+     "keypoints": {
+      "pivot": {
+       "x": 520,
+       "y": 420,
+       "visibility": 2
+      },
+      "ring_1": {
+       "x": 310.7,
+       "y": 316.2,
+       "visibility": 2
+      },
+      "ring_2": {
+       "x": 350.9,
+       "y": 258.8,
+       "visibility": 2
+      },
+      "tip_1": {
+       "x": 668.5,
+       "y": 568.5,
+       "visibility": 2
+      },
+      "tip_2": {
+       "x": 710.3,
+       "y": 508.7,
+       "visibility": 2
+      }
+     },
+     "notes": "",
+     "status": "complete",
+     "source": "reference"
+    }
+   ]
+  },
+  "data/images/sample_trays/tray_05.png": {
+   "image_id": "sample_trays/tray_05",
+   "width": 1200,
+   "height": 900,
+   "expected_count": null,
+   "expected_count_source": null,
+   "expected_count_by_category": {},
+   "expected_count_by_type": {},
+   "arrangement": "spread_out",
+   "viewpoint": "overhead",
+   "status": "complete",
+   "review_status": "unreviewed",
+   "annotator": null,
+   "reviewer": null,
+   "created_at": "2026-12-01T07:03:02Z",
+   "updated_at": "2026-12-01T07:03:02Z",
+   "notes": "two scissors, no forceps",
+   "rev": 0,
+   "next_instance": 3,
+   "instances": [
+    {
+     "instance_id": "inst_001",
+     "instrument_type": "mayo_scissors",
+     "subtype": null,
+     "keypoint_schema": "mayo_scissors",
+     "schema_version": 1,
+     "keypoints": {
+      "pivot": {
+       "x": 640,
+       "y": 260,
+       "visibility": 2
+      },
+      "ring_1": {
+       "x": 409.0,
+       "y": 295.0,
+       "visibility": 2
+      },
+      "ring_2": {
+       "x": 409.0,
+       "y": 225.0,
+       "visibility": 2
+      },
+      "tip_1": {
+       "x": 848.4,
+       "y": 285.6,
+       "visibility": 2
+      },
+      "tip_2": {
+       "x": 848.4,
+       "y": 234.4,
+       "visibility": 2
+      }
+     },
+     "notes": "",
+     "status": "complete",
+     "source": "reference"
+    },
+    {
+     "instance_id": "inst_002",
+     "instrument_type": "mayo_scissors",
+     "subtype": null,
+     "keypoint_schema": "mayo_scissors",
+     "schema_version": 1,
+     "keypoints": {
+      "pivot": {
+       "x": 640,
+       "y": 640,
+       "visibility": 2
+      },
+      "ring_1": {
+       "x": 871.0,
+       "y": 605.0,
+       "visibility": 2
+      },
+      "ring_2": {
+       "x": 871.0,
+       "y": 675.0,
+       "visibility": 2
+      },
+      "tip_1": {
+       "x": 430.8,
+       "y": 621.7,
+       "visibility": 2
+      },
+      "tip_2": {
+       "x": 430.8,
+       "y": 658.3,
+       "visibility": 2
+      }
+     },
+     "notes": "",
+     "status": "complete",
+     "source": "reference"
+    }
+   ]
+  }
+ }
+}

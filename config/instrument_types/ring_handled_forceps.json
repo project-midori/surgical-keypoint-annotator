@@ -1,0 +1,49 @@
+{
+  "id": "ring_handled_forceps",
+  "name": "Ring-handled forceps",
+  "category": "forceps",
+  "category_name": "Forceps",
+  "color": "#0b84f3",
+  "description": "Scissor-like forceps with two finger rings (e.g. Kelly, Pean, sponge forceps).",
+  "instructions": "One instance per physical instrument. Click the handle (between the rings of the same instrument) first, then the tip. Packed trays: use the same rules; mark a keypoint occluded (Shift+click or O) when it is hidden but its position is reliably inferable, or unlabelled (U) when it is not.",
+  "subtypes": [
+    {
+      "id": "straight",
+      "name": "Straight"
+    },
+    {
+      "id": "curved",
+      "name": "Curved"
+    }
+  ],
+  "keypoint_schema": "ring_forceps",
+  "keypoints": [
+    {
+      "id": "handle",
+      "name": "Handle",
+      "description": "Midpoint between the two finger rings belonging to the SAME instrument. Check that both rings belong to this instrument before clicking.",
+      "color": "#0b84f3",
+      "shortcut": "2",
+      "required": true
+    },
+    {
+      "id": "tip",
+      "name": "Tip",
+      "description": "Distal endpoint of the jaws (the very end, not mid-jaw).",
+      "color": "#e5484d",
+      "shortcut": "1",
+      "required": true
+    }
+  ],
+  "counting_keypoint": "handle",
+  "skeleton": [
+    [
+      "handle",
+      "tip"
+    ]
+  ],
+  "legacy_fields": {
+    "handle": "handle",
+    "tip": "tip"
+  }
+}

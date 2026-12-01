@@ -1,0 +1,231 @@
+{
+ "format": "surgical-instrument-annotations",
+ "schema_version": "2.0",
+ "revision": 26,
+ "updated_at": "2026-12-01T07:32:12Z",
+ "dataset": {
+  "id": "demo",
+  "name": "Demo trays (synthetic)"
+ },
+ "images": {
+  "data/images/demo/2_thumb_forceps.png": {
+   "image_id": "demo/2_thumb_forceps",
+   "width": 1200,
+   "height": 900,
+   "expected_count": null,
+   "expected_count_source": null,
+   "expected_count_by_category": {},
+   "arrangement": "spread_out",
+   "viewpoint": "overhead",
+   "status": "complete",
+   "review_status": "unreviewed",
+   "annotator": null,
+   "reviewer": null,
+   "created_at": "2026-12-01T06:53:58Z",
+   "updated_at": "2026-12-01T07:24:44Z",
+   "notes": "",
+   "rev": 9,
+   "next_instance": 3,
+   "instances": [
+    {
+     "instance_id": "inst_001",
+     "instrument_type": "thumb_forceps",
+     "subtype": null,
+     "keypoint_schema": "thumb_forceps",
+     "schema_version": 1,
+     "keypoints": {
+      "base": {
+       "x": 228,
+       "y": 158.8,
+       "visibility": 2
+      },
+      "grip_center": {
+       "x": 606.7,
+       "y": 276,
+       "visibility": 2
+      },
+      "tip_a": {
+       "x": 1026.5,
+       "y": 298.2,
+       "visibility": 2
+      },
+      "tip_b": {
+       "x": 925.1,
+       "y": 516.9,
+       "visibility": 2
+      }
+     },
+     "notes": "",
+     "status": "complete",
+     "source": "manual",
+     "annotator": null,
+     "created_at": "2026-12-01T06:54:57Z",
+     "updated_at": "2026-12-01T06:55:05Z"
+    },
+    {
+     "instance_id": "inst_002",
+     "instrument_type": "thumb_forceps",
+     "subtype": null,
+     "keypoint_schema": "thumb_forceps",
+     "schema_version": 1,
+     "keypoints": {
+      "base": {
+       "x": 178.8,
+       "y": 757.7,
+       "visibility": 2
+      },
+      "grip_center": {
+       "x": 625.7,
+       "y": 692.7,
+       "visibility": 2
+      },
+      "tip_a": {
+       "x": 928.3,
+       "y": 478.8,
+       "visibility": 2
+      },
+      "tip_b": {
+       "x": 918.8,
+       "y": 840.1,
+       "visibility": 2
+      }
+     },
+     "notes": "",
+     "status": "complete",
+     "source": "manual",
+     "annotator": null,
+     "created_at": "2026-12-01T06:55:16Z",
+     "updated_at": "2026-12-01T06:55:21Z"
+    }
+   ]
+  },
+  "data/images/demo/3_mixed_tray.png": {
+   "image_id": "demo/3_mixed_tray",
+   "width": 1200,
+   "height": 900,
+   "expected_count": null,
+   "expected_count_source": null,
+   "expected_count_by_category": {},
+   "expected_count_by_type": {},
+   "arrangement": "spread_out",
+   "viewpoint": "overhead",
+   "status": "complete",
+   "review_status": "unreviewed",
+   "annotator": null,
+   "reviewer": null,
+   "created_at": "2026-12-01T07:24:44Z",
+   "updated_at": "2026-12-01T07:26:02Z",
+   "notes": "",
+   "rev": 9,
+   "next_instance": 4,
+   "instances": [
+    {
+     "instance_id": "inst_001",
+     "instrument_type": "thumb_forceps",
+     "subtype": null,
+     "keypoint_schema": "thumb_forceps",
+     "schema_version": 1,
+     "keypoints": {
+      "base": {
+       "x": 970.3,
+       "y": 323.9,
+       "visibility": 2
+      },
+      "grip_center": {
+       "x": 381.8,
+       "y": 229.2,
+       "visibility": 2
+      },
+      "tip_a": {
+       "x": 202.8,
+       "y": 196.5,
+       "visibility": 2
+      },
+      "tip_b": {
+       "x": 237.2,
+       "y": 186.2,
+       "visibility": 2
+      }
+     },
+     "notes": "",
+     "status": "complete",
+     "source": "manual",
+     "annotator": null,
+     "created_at": "2026-12-01T07:25:09Z",
+     "updated_at": "2026-12-01T07:25:25Z"
+    },
+    {
+     "instance_id": "inst_002",
+     "instrument_type": "ring_handled_forceps",
+     "subtype": null,
+     "keypoint_schema": "ring_forceps",
+     "schema_version": 1,
+     "keypoints": {
+      "handle": {
+       "x": 701.9,
+       "y": 132.8,
+       "visibility": 2
+      },
+      "tip": {
+       "x": 1078.7,
+       "y": 816,
+       "visibility": 2
+      }
+     },
+     "notes": "",
+     "status": "complete",
+     "source": "manual",
+     "annotator": null,
+     "created_at": "2026-12-01T07:25:41Z",
+     "updated_at": "2026-12-01T07:25:43Z"
+    },
+    {
+     "instance_id": "inst_003",
+     "instrument_type": "ring_handled_forceps",
+     "subtype": null,
+     "keypoint_schema": "ring_forceps",
+     "schema_version": 1,
+     "keypoints": {
+      "handle": {
+       "x": 257.9,
+       "y": 643.9,
+       "visibility": 2
+      },
+      "tip": {
+       "x": 1039.2,
+       "y": 699,
+       "visibility": 2
+      }
+     },
+     "notes": "",
+     "status": "complete",
+     "source": "manual",
+     "annotator": null,
+     "created_at": "2026-12-01T07:25:55Z",
+     "updated_at": "2026-12-01T07:25:59Z"
+    }
+   ]
+  },
+  "data/images/demo/4_packed_thumb.png": {
+   "image_id": "demo/4_packed_thumb",
+   "width": 1200,
+   "height": 900,
+   "expected_count": null,
+   "expected_count_source": null,
+   "expected_count_by_category": {},
+   "expected_count_by_type": {},
+   "arrangement": "packed",
+   "viewpoint": "overhead",
+   "status": "complete",
+   "review_status": "unreviewed",
+   "annotator": null,
+   "reviewer": null,
+   "created_at": "2026-12-01T07:26:02Z",
+   "updated_at": "2026-12-01T07:32:12Z",
+   "notes": "",
+   "rev": 8,
+   "next_instance": 5,
+   "instances": []
+  }
+ }
+}

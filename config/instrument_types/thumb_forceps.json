@@ -1,0 +1,83 @@
+{
+  "id": "thumb_forceps",
+  "name": "Thumb forceps",
+  "category": "forceps",
+  "category_name": "Forceps",
+  "color": "#7c3aed",
+  "description": "Tweezer-like forceps (two arms joined at the proximal end).",
+  "instructions": "Click Base, Grip centre, Tip A, Tip B. Closed forceps: Tip A and Tip B may coincide. Partially open: click each tip where it actually is.",
+  "subtypes": [
+    {
+      "id": "toothed",
+      "name": "Toothed"
+    },
+    {
+      "id": "non_toothed",
+      "name": "Non-toothed"
+    }
+  ],
+  "keypoints": [
+    {
+      "id": "base",
+      "name": "Base",
+      "description": "Centre of the joined proximal end.",
+      "color": "#7c3aed",
+      "shortcut": "1",
+      "required": true
+    },
+    {
+      "id": "grip_center",
+      "name": "Grip centre",
+      "description": "Midpoint between both arms at the longitudinal centre of the gripping (serrated) region.",
+      "color": "#0ea5a4",
+      "shortcut": "2",
+      "required": true
+    },
+    {
+      "id": "tip_a",
+      "name": "Tip A",
+      "description": "Distal endpoint of the first arm. If the arms cannot be told apart, either tip may be A (Tip A/B are interchangeable).",
+      "color": "#f97316",
+      "shortcut": "3",
+      "required": true
+    },
+    {
+      "id": "tip_b",
+      "name": "Tip B",
+      "description": "Distal endpoint of the second arm. For closed forceps Tip B may be placed on the same point as Tip A.",
+      "color": "#eab308",
+      "shortcut": "4",
+      "required": true
+    }
+  ],
+  "counting_keypoint": "base",
+  "skeleton": [
+    [
+      "base",
+      "grip_center"
+    ],
+    [
+      "grip_center",
+      "tip_a"
+    ],
+    [
+      "grip_center",
+      "tip_b"
+    ]
+  ],
+  "interchangeable": [
+    [
+      "tip_a",
+      "tip_b"
+    ]
+  ],
+  "may_coincide": [
+    [
+      "tip_a",
+      "tip_b"
+    ]
+  ],
+  "legacy_fields": {
+    "base": "handle"
+  }
+}
