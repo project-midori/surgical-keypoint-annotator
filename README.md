@@ -8,8 +8,25 @@ one instance per physical instrument, each with the keypoints of its type (e.g. 
 centre, tip A, tip B). Instrument types and their keypoint conventions are **configuration** you edit in the tool,
 so a new instrument needs no code change. Python standard library only, no build step, no packages to install.
 
+![Surgical Instrument Annotator](docs/img/01_main_screen.png)
+
+*1 dataset · 2 images (green ✓ = done) · 3 instruments in this image · 4 instrument type · 5 subtype · 6 keypoints
+in click order · 7 visibility · 8 location (cursor, point, files) · 9 count · 10 Save / Save & Next · 11 manage
+classes · 12 save status*
+
+| Categories & sub-categories | Instrument types & subtypes | Keypoints of a type |
+|---|---|---|
+| ![Categories](docs/img/02_categories.png) | ![Instrument types](docs/img/03_instrument_types.png) | ![Keypoints](docs/img/04_keypoints.png) |
+
+Quick start:
+```powershell
+git clone https://github.com/JeewanthaSadaruwan/surgical-keypoint-annotator.git
+cd surgical-keypoint-annotator
+python -m instrument_annotator.server        # then open http://localhost:8780/
 ```
-annotation tool/
+
+```
+surgical-keypoint-annotator/
 ├── instrument_annotator/      the tool (Python package)
 │   ├── server.py              local web server + JSON API
 │   ├── core.py                formats, validation, migrations, exports
