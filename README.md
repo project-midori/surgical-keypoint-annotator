@@ -14,10 +14,6 @@ so a new instrument needs no code change. Python standard library only, no build
 in click order · 7 visibility · 8 location (cursor, point, files) · 9 count · 10 Save / Save & Next · 11 manage
 classes · 12 save status*
 
-| Categories & sub-categories | Instrument types & subtypes | Keypoints of a type |
-|---|---|---|
-| ![Categories](docs/img/02_categories.png) | ![Instrument types](docs/img/03_instrument_types.png) | ![Keypoints](docs/img/04_keypoints.png) |
-
 Quick start:
 ```powershell
 git clone https://github.com/JeewanthaSadaruwan/surgical-keypoint-annotator.git
