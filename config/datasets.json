@@ -66,6 +66,7 @@
     "source": "filename",
     "pattern": "^(\\d+)_"
    },
+   "counts_from_annotations": true,
    "metadata_rules": [],
    "default_instrument_type": "thumb_forceps"
   },
