@@ -146,6 +146,12 @@ To add your own: copy photos into `data/images/my_images/` and reload the page. 
   `dir`, `object_tag`, `name_tag`, `ignore_names`, `category_map` for per-category counts), `fixed` (`value`) or
   `none`. The XML reader is Pascal-VOC style; check the tag names against your OSI26 files.
 - `metadata_rules` give a new image its initial arrangement / viewpoint (first matching rule per field).
+- `"counts_from_annotations": true` (on for `my_images`): when an image is saved as complete, its `expected_count`,
+  `expected_count_by_type` and `expected_count_by_category` are filled from its instances
+  (`expected_count_source: "annotations"`); reopening the image clears them until it is complete again. Counts
+  typed in by hand (Image details) are never overwritten. `python tools/renumber_images.py` renames a folder's
+  images to `1.jpeg, 2.jpeg, …`, carries the new names into the annotation file and fills these counts for
+  already-labelled images (`--dry-run` to preview).
 - `legacy_labels` + `legacy_path_prefix`: import an old tip/handle `points.json` whose keys are relative to another
   folder (used by `midori_photos`). The old file is only read, never written.
 - The project-midori photos are not in its git repo. Unzip its data zip into `third_party/project-midori/` (see its
