@@ -482,3 +482,36 @@ class ImageAndDatasetTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class AnnotationCountTests(unittest.TestCase):
+    def setUp(self):
+        self.cfg = core.default_instrument_config()
+
+    def test_counts_by_type_and_category_on_complete_image(self):
+        rec = record([inst("inst_001", kps=thumb_full()), inst("inst_002", kps=thumb_full(300)),
+                      inst("inst_003", "ring_handled_forceps", "ring_handled_forceps")], status="complete")
+        self.assertTrue(core.apply_annotation_counts(rec, self.cfg))
+        self.assertEqual((rec["expected_count"], rec["expected_count_source"]), (3, "annotations"))
+        self.assertEqual(rec["expected_count_by_type"], {"thumb_forceps": 2, "ring_handled_forceps": 1})
+        self.assertEqual(rec["expected_count_by_category"], {"forceps": 3})
+        self.assertFalse(core.apply_annotation_counts(rec, self.cfg))           # unchanged the second time
+        self.assertNotIn("count_mismatch", codes(core.validate_image_record("x/a.png", rec, self.cfg)))
+
+    def test_incomplete_image_gets_no_counts_and_reopening_clears_them(self):
+        rec = record([inst("inst_001", kps=thumb_full())])
+        self.assertFalse(core.apply_annotation_counts(rec, self.cfg))
+        self.assertIsNone(rec.get("expected_count"))
+        rec["status"] = "complete"
+        core.apply_annotation_counts(rec, self.cfg)
+        self.assertEqual(rec["expected_count"], 1)
+        rec["status"] = "in_progress"
+        self.assertTrue(core.apply_annotation_counts(rec, self.cfg))
+        self.assertEqual((rec["expected_count"], rec["expected_count_source"], rec["expected_count_by_type"],
+                          rec["expected_count_by_category"]), (None, None, {}, {}))
+
+    def test_manual_counts_are_left_alone(self):
+        rec = record([inst("inst_001", kps=thumb_full())], status="complete", expected_count=4,
+                     expected_count_source="manual", expected_count_by_type={"thumb_forceps": 4})
+        self.assertFalse(core.apply_annotation_counts(rec, self.cfg))
+        self.assertEqual((rec["expected_count"], rec["expected_count_by_type"]), (4, {"thumb_forceps": 4}))

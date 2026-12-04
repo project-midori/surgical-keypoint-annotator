@@ -106,6 +106,28 @@ class ServerTests(unittest.TestCase):
         # the legacy points file is never touched
         self.assertEqual(json.loads((self.tmp / "data/labels/points.json").read_text()), self.legacy)
 
+    def test_counts_from_annotations(self):
+        dcfg = core.load_json(self.tmp / "data/labels/datasets.json")
+        dcfg["datasets"][0]["counts_from_annotations"] = True
+        core.atomic_write_json(self.tmp / "data/labels/datasets.json", dcfg)
+        path = "data/photos/b/x.png"
+        rec = core.new_image_record(path)
+        rec["instances"] = [{"instance_id": f"inst_00{i}", "instrument_type": "thumb_forceps", "subtype": None,
+                             "keypoint_schema": "thumb_forceps", "schema_version": 1, "status": "complete",
+                             "keypoints": thumb_full(i)} for i in (1, 2)]
+        code, out = self.save(path, rec, 0)                       # in progress: no counts yet
+        self.assertEqual((code, out["counts"]["expected_count"]), (200, None))
+        rec["status"] = "complete"
+        code, out = self.save(path, rec, 1)
+        want = {"expected_count": 2, "expected_count_source": "annotations",
+                "expected_count_by_category": {"forceps": 2}, "expected_count_by_type": {"thumb_forceps": 2}}
+        self.assertEqual((code, out["counts"]), (200, want))
+        saved = core.load_json(self.tmp / "data/labels/instances.json")["images"][path]
+        self.assertEqual({k: saved[k] for k in want}, want)
+        rec["status"] = "in_progress"                            # reopened: the automatic counts go away
+        code, out = self.save(path, rec, 2)
+        self.assertEqual((out["counts"]["expected_count"], out["counts"]["expected_count_by_type"]), (None, {}))
+
     def test_input_validation(self):
         self.req("GET", "/api/state")
         self.assertEqual(self.save("../etc/passwd", {"instances": []}, 0)[0], 422)
