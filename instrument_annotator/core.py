@@ -858,6 +858,46 @@ def effective_expected(rec, derived=None):
     return derived
 
 
+COUNT_FIELDS = ("expected_count", "expected_count_source", "expected_count_by_category", "expected_count_by_type")
+COUNT_SOURCE_ANNOTATIONS = "annotations"
+
+
+def instance_counts(rec, cfg):
+    """(total, by_category, by_type) of an image's instances. A type counts towards its category and every
+    ancestor category, the same rule validate_image_record checks expected_count_by_category with."""
+    idx = index_config(cfg)
+    by_cat, by_type = {}, {}
+    instances = rec.get("instances") or []
+    for inst in instances:
+        tid = inst.get("instrument_type")
+        if tid is None:
+            continue
+        by_type[tid] = by_type.get(tid, 0) + 1
+        t = idx["types"].get(tid)
+        for c in category_ancestors(idx, t.get("category")) if t else []:
+            by_cat[c] = by_cat.get(c, 0) + 1
+    return len(instances), by_cat, by_type
+
+
+def apply_annotation_counts(rec, cfg):
+    """Fill an image's expected counts (total, per category, per type) from its own instances, for datasets
+    with "counts_from_annotations": true. Only a complete image gets counts; when it is reopened the counts this
+    function wrote are cleared again. Counts typed in by hand (expected_count_source "manual") are left alone.
+    Changes rec in place; returns True if anything changed."""
+    src = rec.get("expected_count_source")
+    if src not in (None, COUNT_SOURCE_ANNOTATIONS):
+        return False
+    before = {k: rec.get(k) for k in COUNT_FIELDS}
+    if rec.get("status") == "complete":
+        total, by_cat, by_type = instance_counts(rec, cfg)
+        rec.update(expected_count=total, expected_count_source=COUNT_SOURCE_ANNOTATIONS,
+                   expected_count_by_category=by_cat, expected_count_by_type=by_type)
+    elif src == COUNT_SOURCE_ANNOTATIONS:
+        rec.update(expected_count=None, expected_count_source=None, expected_count_by_category={},
+                   expected_count_by_type={})
+    return before != {k: rec.get(k) for k in COUNT_FIELDS}
+
+
 def validate_image_record(path, rec, cfg, derived_expected=None, derived_by_cat=None, dup_frac=0.01,
                           derived_by_type=None):
     """Semantic checks for one image. Never raises; returns issues (error/warning/info)."""
