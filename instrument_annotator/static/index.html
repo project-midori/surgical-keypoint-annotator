@@ -460,6 +460,7 @@ async function saveImage(path) {
     if (dsId !== S.ds.id) return;
     if (status === 409) { S.failed.add(path); showConflict(path, data); return; }
     rec.rev = data.rev;
+    if (data.counts && S.mut[path] === mut) Object.assign(rec, data.counts);  // counts the server filled in (counts_from_annotations)
     S.issues.set(path, data.issues || []);
     S.failed.delete(path); S.lastError = null;
     if (S.mut[path] === mut) { S.dirty.delete(path); LS.del(recoveryKey(path)); }
@@ -494,8 +495,8 @@ function nextUnfinished(from) {
 }
 async function saveAndNext() {
   if (!S.rec) return;
-  const n = S.rec.instances.length, exp = expectedFor(S.path);
-  if (!n && !confirm("No instruments annotated on this image. Mark it as done anyway?")) return;
+  const n = S.rec.instances.length, exp = S.rec.expected_count_source === "annotations" ? null : expectedFor(S.path);
+  if (!n &&!confirm("No instruments annotated on this image. Mark it as done anyway?")) return;
   if (exp != null && n !== exp && !confirm(`${n} instruments annotated but ${exp} expected. Mark as done anyway?`)) return;
   const open = S.rec.instances.filter(i => i.status !== "complete").length;
   mutate(rec => {
@@ -1079,6 +1080,8 @@ function renderIssues() {
       <span>${i.instance ? `<span class="mono">${esc(i.instance)}</span> ` : ""}${esc(i.message)}</span></li>`).join("")
     : `<li class="muted">${S.rec.rev ? "No problems found." : "Checked after the first save."}</li>`;
 }
+// counts edited by hand: mark them manual so the server's counts_from_annotations leaves them alone
+function manualCounts(rec) { if (!rec.expected_count_source || rec.expected_count_source === "annotations") rec.expected_count_source = "manual"; }
 function renderMeta() {
   if (!$("metaBox").open) return;
   if ($("metaForm").contains(document.activeElement)) return;  // don't clobber typing
@@ -1103,8 +1106,8 @@ function renderMeta() {
     <span class="muted">Notes</span><textarea id="mNotes" rows="3">${esc(r.notes || "")}</textarea>`;
   const on = (id, fn) => { $(id).onchange = e => mutate(rec => fn(rec, e.target.value)); };
   on("mExp", (rec, v) => { rec.expected_count = v === "" ? null : Math.max(0, parseInt(v, 10)); rec.expected_count_source = v === "" ? null : "manual"; });
-  on("mExpType", (rec, v) => { const o = {}; for (const part of v.split(",")) { const m = part.trim().match(/^([\w-]+)\s*=\s*(\d+)$/); if (m) o[m[1]] = +m[2]; } rec.expected_count_by_type = o; });
-  on("mExpCat", (rec, v) => { const o = {}; for (const part of v.split(",")) { const m = part.trim().match(/^([\w-]+)\s*=\s*(\d+)$/); if (m) o[m[1]] = +m[2]; } rec.expected_count_by_category = o; });
+  on("mExpType", (rec, v) => { const o = {}; for (const part of v.split(",")) { const m = part.trim().match(/^([\w-]+)\s*=\s*(\d+)$/); if (m) o[m[1]] = +m[2]; } rec.expected_count_by_type = o; manualCounts(rec); });
+  on("mExpCat", (rec, v) => { const o = {}; for (const part of v.split(",")) { const m = part.trim().match(/^([\w-]+)\s*=\s*(\d+)$/); if (m) o[m[1]] = +m[2]; } rec.expected_count_by_category = o; manualCounts(rec); });
   on("mArr", (rec, v) => { rec.arrangement = v; }); on("mView", (rec, v) => { rec.viewpoint = v; });
   on("mStatus", (rec, v) => { rec.status = v; }); on("mReview", (rec, v) => { rec.review_status = v; if (v !== "unreviewed" && !rec.reviewer) rec.reviewer = S.annotator || null; });
   on("mReviewer", (rec, v) => { rec.reviewer = v || null; }); on("mNotes", (rec, v) => { rec.notes = v; });

@@ -193,6 +193,8 @@ class Store:
             dims = self.image_dims(path)
             if dims and not rec.get("width"):
                 rec["width"], rec["height"] = dims["width"], dims["height"]
+            if ds.get("counts_from_annotations"):
+                core.apply_annotation_counts(rec, self.instruments())
             ann["images"][path] = rec
             ann["revision"] = int(ann.get("revision", 0)) + 1
             ann["updated_at"] = rec["updated_at"]
@@ -201,6 +203,7 @@ class Store:
             self._write(self.annotations_path(ds), ann)
             exp, by_cat, _ = core.derive_expected(path, ds, self.root)
             return 200, {"rev": rec["rev"], "updated_at": rec["updated_at"], "file_revision": ann["revision"],
+                         "counts": {k: rec.get(k) for k in core.COUNT_FIELDS},
                          "issues": core.validate_image_record(path, rec, self.instruments(), exp, by_cat,
                                                               derived_by_type=core.expected_by_type(path, ds, self.root))}
 
