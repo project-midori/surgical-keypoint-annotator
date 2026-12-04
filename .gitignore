@@ -1,5 +1,10 @@
 __pycache__/
 *.pyc
 data/annotations/.backups/
+data/annotations/*.json
+data/images/my_images/*
 exports/
 third_party/
+
+.vscode/
+
