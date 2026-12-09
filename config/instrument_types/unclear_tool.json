@@ -1,0 +1,43 @@
+{
+  "id": "unclear_tool",
+  "name": "Unclear tool",
+  "category": "probes",
+  "color": "#6b7280",
+  "description": "A one-piece slender instrument whose kind cannot be told, including the unidentified beaded-tip wire with two rings.",
+  "instructions": "Click both far ends. Beaded-tip ring wire: End 1 = beaded tip, End 2 = outer edge of the end ring.",
+  "keypoints": [
+    {
+      "id": "end_1",
+      "name": "End 1",
+      "description": "One far end of the instrument (beaded tip on the ring wire).",
+      "color": "#ef4444",
+      "shortcut": "1",
+      "required": true
+    },
+    {
+      "id": "end_2",
+      "name": "End 2",
+      "description": "The other far end.",
+      "color": "#22c55e",
+      "shortcut": "2",
+      "required": true
+    }
+  ],
+  "counting_keypoint": "end_1",
+  "skeleton": [
+    [
+      "end_1",
+      "end_2"
+    ]
+  ],
+  "interchangeable": [
+    [
+      "end_1",
+      "end_2"
+    ]
+  ],
+  "legacy_fields": {
+    "end_1": "unk_end1",
+    "end_2": "unk_end2"
+  }
+}

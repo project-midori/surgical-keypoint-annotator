@@ -1,0 +1,71 @@
+{
+  "id": "retractor",
+  "name": "Hand-held retractor",
+  "category": "probes",
+  "color": "#f59e0b",
+  "description": "One-piece hand-held retractor: rake (Volkmann), blade with loop handle, blade with flat/curved handle, malleable.",
+  "instructions": "Click Working end, then Back end. Mid only on a sharp bend between shaft and blade (angled blade retractor); otherwise press Enter. Set the subtype.",
+  "subtypes": [
+    {
+      "id": "rake",
+      "name": "Rake"
+    },
+    {
+      "id": "loop_blade",
+      "name": "Loop-handle blade"
+    },
+    {
+      "id": "handled_blade",
+      "name": "Handled blade"
+    },
+    {
+      "id": "malleable",
+      "name": "Malleable"
+    }
+  ],
+  "keypoints": [
+    {
+      "id": "working_end",
+      "name": "Working end",
+      "description": "Prongs or blade, outermost point. Two or more prongs: midpoint between the outer prong tips. Blade: middle of the blade's far edge.",
+      "color": "#ef4444",
+      "shortcut": "1",
+      "required": true
+    },
+    {
+      "id": "back_end",
+      "name": "Back end",
+      "description": "Far end of the handle: outer edge of the loop, or end of the flat handle, on the centre line.",
+      "color": "#22c55e",
+      "shortcut": "2",
+      "required": true
+    },
+    {
+      "id": "mid",
+      "name": "Mid (bend)",
+      "description": "Only where the shaft bends sharply into the blade. Otherwise press Enter.",
+      "color": "#eab308",
+      "shortcut": "3",
+      "required": false
+    }
+  ],
+  "counting_keypoint": "working_end",
+  "skeleton": [
+    [
+      "working_end",
+      "mid"
+    ],
+    [
+      "mid",
+      "back_end"
+    ],
+    [
+      "working_end",
+      "back_end"
+    ]
+  ],
+  "legacy_fields": {
+    "working_end": "ret_work",
+    "back_end": "ret_back"
+  }
+}

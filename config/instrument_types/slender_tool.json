@@ -1,0 +1,75 @@
+{
+  "id": "slender_tool",
+  "name": "Slender tool",
+  "category": "probes",
+  "color": "#2563eb",
+  "description": "One-piece slender instrument without a joint or second shank: probe, hook, curette, hollow tube.",
+  "instructions": "Click Tip, then Back. Hollow tube only: also click Mid on the apex of the bend. All others: press Enter after Back (no Mid). End outside the photo: press U. Hidden under another tool: Shift+click (occluded). Set the subtype.",
+  "subtypes": [
+    {
+      "id": "eyed_probe",
+      "name": "Eyed probe"
+    },
+    {
+      "id": "plain_probe",
+      "name": "Plain probe"
+    },
+    {
+      "id": "hook",
+      "name": "Hook"
+    },
+    {
+      "id": "curette",
+      "name": "Curette"
+    },
+    {
+      "id": "hollow_tube",
+      "name": "Hollow tube"
+    }
+  ],
+  "keypoints": [
+    {
+      "id": "prb_tip",
+      "name": "Tip",
+      "description": "Eyed probe: the thin end WITHOUT the eye. Hook: outermost point of the bend. Curette: outermost point of the spoon rim. Hollow tube: the curved open end.",
+      "color": "#ef4444",
+      "shortcut": "1",
+      "required": true
+    },
+    {
+      "id": "prb_back",
+      "name": "Back",
+      "description": "Eyed probe: the far end of the flat eye paddle (not the eye hole). Hook / curette: end of the handle. Hollow tube: end of the metal at the straight end (not the cork plug).",
+      "color": "#22c55e",
+      "shortcut": "2",
+      "required": true
+    },
+    {
+      "id": "mid",
+      "name": "Mid (bend)",
+      "description": "Hollow tube only: apex of the bend, on the centre line. Otherwise press Enter.",
+      "color": "#eab308",
+      "shortcut": "3",
+      "required": false
+    }
+  ],
+  "counting_keypoint": "prb_tip",
+  "skeleton": [
+    [
+      "prb_tip",
+      "mid"
+    ],
+    [
+      "mid",
+      "prb_back"
+    ],
+    [
+      "prb_tip",
+      "prb_back"
+    ]
+  ],
+  "legacy_fields": {
+    "prb_tip": "prb_tip",
+    "prb_back": "prb_back"
+  }
+}
