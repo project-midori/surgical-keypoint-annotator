@@ -1,32 +1,10 @@
 {
-  "id": "slender_tool",
-  "name": "Slender tool",
+  "id": "probe",
+  "name": "Probe",
   "category": "probes",
   "color": "#2563eb",
-  "description": "One-piece slender instrument without a joint or second shank: probe, hook, curette, hollow tube.",
-  "instructions": "Click Tip, then Back. Hollow tube only: also click Mid on the apex of the bend. All others: press Enter after Back (no Mid). End outside the photo: press U. Hidden under another tool: Shift+click (occluded). Set the subtype.",
-  "subtypes": [
-    {
-      "id": "eyed_probe",
-      "name": "Eyed probe"
-    },
-    {
-      "id": "plain_probe",
-      "name": "Plain probe"
-    },
-    {
-      "id": "hook",
-      "name": "Hook"
-    },
-    {
-      "id": "curette",
-      "name": "Curette"
-    },
-    {
-      "id": "hollow_tube",
-      "name": "Hollow tube"
-    }
-  ],
+  "description": "Slender one-piece instrument: eyed or plain probe, hook, curette or hollow tube.",
+  "instructions": "Click Tip, then Back. Mid only on the bend of a hollow tube; otherwise press Enter.",
   "keypoints": [
     {
       "id": "prb_tip",

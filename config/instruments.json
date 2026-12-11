@@ -1,8 +1,8 @@
 {
  "format": "surgical-instrument-config",
  "config_version": 1,
- "revision": 3,
- "updated_at": "2026-12-08T07:31:15Z",
+ "revision": 7,
+ "updated_at": "2026-12-10T02:30:27Z",
  "categories": [
   {
    "id": "forceps",
@@ -42,6 +42,13 @@
   {
    "id": "other",
    "name": "Other instruments",
+   "parent": null,
+   "description": "",
+   "archived": false
+  },
+  {
+   "id": "depressors",
+   "name": "Depressors",
    "parent": null,
    "description": "",
    "archived": false
@@ -245,60 +252,6 @@
    "history": []
   },
   {
-   "id": "slender_tool",
-   "name": "Slender tool keypoints",
-   "version": 1,
-   "description": "",
-   "keypoints": [
-    {
-     "id": "prb_tip",
-     "name": "Tip",
-     "description": "Eyed probe: the thin end WITHOUT the eye. Hook: outermost point of the bend. Curette: outermost point of the spoon rim. Hollow tube: the curved open end.",
-     "color": "#ef4444",
-     "shortcut": "1",
-     "required": true
-    },
-    {
-     "id": "prb_back",
-     "name": "Back",
-     "description": "Eyed probe: the far end of the flat eye paddle (not the eye hole). Hook / curette: end of the handle. Hollow tube: end of the metal at the straight end (not the cork plug).",
-     "color": "#22c55e",
-     "shortcut": "2",
-     "required": true
-    },
-    {
-     "id": "mid",
-     "name": "Mid (bend)",
-     "description": "Hollow tube only: apex of the bend, on the centre line. Otherwise press Enter.",
-     "color": "#eab308",
-     "shortcut": "3",
-     "required": false
-    }
-   ],
-   "counting_keypoint": "prb_tip",
-   "skeleton": [
-    [
-     "prb_tip",
-     "mid"
-    ],
-    [
-     "mid",
-     "prb_back"
-    ],
-    [
-     "prb_tip",
-     "prb_back"
-    ]
-   ],
-   "symmetric_pairs": [],
-   "allow_coincident": [],
-   "legacy_fields": {
-    "prb_tip": "prb_tip",
-    "prb_back": "prb_back"
-   },
-   "history": []
-  },
-  {
    "id": "retractor",
    "name": "Hand-held retractor keypoints",
    "version": 1,
@@ -394,6 +347,95 @@
     "end_2": "unk_end2"
    },
    "history": []
+  },
+  {
+   "id": "depressor",
+   "name": "Depressor keypoints",
+   "version": 1,
+   "description": "",
+   "keypoints": [
+    {
+     "id": "bulb_end",
+     "name": "Bulb end",
+     "description": "Outermost point of the end, on the centre line. Notched: the end WITHOUT the notch. Plain: the end with the narrow neck just behind it.",
+     "color": "#ef4444",
+     "shortcut": "1",
+     "required": true
+    },
+    {
+     "id": "far_end",
+     "name": "Far end",
+     "description": "The other end, on the centre line. Notched: midway between the two lobe tips, at the notch mouth. Plain: outermost point of the rounded end.",
+     "color": "#22c55e",
+     "shortcut": "2",
+     "required": true
+    }
+   ],
+   "counting_keypoint": "bulb_end",
+   "skeleton": [
+    [
+     "bulb_end",
+     "far_end"
+    ]
+   ],
+   "symmetric_pairs": [],
+   "allow_coincident": [],
+   "legacy_fields": {},
+   "history": []
+  },
+  {
+   "id": "probe",
+   "name": "Probe keypoints",
+   "version": 1,
+   "description": "",
+   "keypoints": [
+    {
+     "id": "prb_tip",
+     "name": "Tip",
+     "description": "Eyed probe: the thin end WITHOUT the eye. Hook: outermost point of the bend. Curette: outermost point of the spoon rim. Hollow tube: the curved open end.",
+     "color": "#ef4444",
+     "shortcut": "1",
+     "required": true
+    },
+    {
+     "id": "prb_back",
+     "name": "Back",
+     "description": "Eyed probe: the far end of the flat eye paddle (not the eye hole). Hook / curette: end of the handle. Hollow tube: end of the metal at the straight end (not the cork plug).",
+     "color": "#22c55e",
+     "shortcut": "2",
+     "required": true
+    },
+    {
+     "id": "mid",
+     "name": "Mid (bend)",
+     "description": "Hollow tube only: apex of the bend, on the centre line. Otherwise press Enter.",
+     "color": "#eab308",
+     "shortcut": "3",
+     "required": false
+    }
+   ],
+   "counting_keypoint": "prb_tip",
+   "skeleton": [
+    [
+     "prb_tip",
+     "mid"
+    ],
+    [
+     "mid",
+     "prb_back"
+    ],
+    [
+     "prb_tip",
+     "prb_back"
+    ]
+   ],
+   "symmetric_pairs": [],
+   "allow_coincident": [],
+   "legacy_fields": {
+    "prb_tip": "prb_tip",
+    "prb_back": "prb_back"
+   },
+   "history": []
   }
  ],
  "instrument_types": [
@@ -461,42 +503,9 @@
    "archived": false
   },
   {
-   "id": "slender_tool",
-   "name": "Slender tool",
-   "category": "probes",
-   "keypoint_schema": "slender_tool",
-   "color": "#2563eb",
-   "description": "One-piece slender instrument without a joint or second shank: probe, hook, curette, hollow tube.",
-   "instructions": "Click Tip, then Back. Hollow tube only: also click Mid on the apex of the bend. All others: press Enter after Back (no Mid). End outside the photo: press U. Hidden under another tool: Shift+click (occluded). Set the subtype.",
-   "subtypes": [
-    {
-     "id": "eyed_probe",
-     "name": "Eyed probe"
-    },
-    {
-     "id": "plain_probe",
-     "name": "Plain probe"
-    },
-    {
-     "id": "hook",
-     "name": "Hook"
-    },
-    {
-     "id": "curette",
-     "name": "Curette"
-    },
-    {
-     "id": "hollow_tube",
-     "name": "Hollow tube"
-    }
-   ],
-   "reference_images": [],
-   "archived": false
-  },
-  {
    "id": "retractor",
    "name": "Hand-held retractor",
-   "category": "probes",
+   "category": "retractors",
    "keypoint_schema": "retractor",
    "color": "#f59e0b",
    "description": "One-piece hand-held retractor: rake (Volkmann), blade with loop handle, blade with flat/curved handle, malleable.",
@@ -525,11 +534,44 @@
   {
    "id": "unclear_tool",
    "name": "Unclear tool",
-   "category": "probes",
+   "category": "other",
    "keypoint_schema": "unclear_tool",
    "color": "#6b7280",
    "description": "A one-piece slender instrument whose kind cannot be told, including the unidentified beaded-tip wire with two rings.",
    "instructions": "Click both far ends. Beaded-tip ring wire: End 1 = beaded tip, End 2 = outer edge of the end ring.",
+   "subtypes": [],
+   "reference_images": [],
+   "archived": false
+  },
+  {
+   "id": "depressor",
+   "name": "Depressor",
+   "category": "depressors",
+   "keypoint_schema": "depressor",
+   "color": "#8b5cf6",
+   "description": "Flat one-piece metal depressor. Plain: two rounded ends. Notched: a small keyhole notch in one end.",
+   "instructions": "Click Bulb end, then Far end. Set the subtype. If the end that would show a notch is hidden, leave the subtype unknown.",
+   "subtypes": [
+    {
+     "id": "plain",
+     "name": "Plain"
+    },
+    {
+     "id": "notched",
+     "name": "Notched"
+    }
+   ],
+   "reference_images": [],
+   "archived": false
+  },
+  {
+   "id": "probe",
+   "name": "Probe",
+   "category": "probes",
+   "keypoint_schema": "probe",
+   "color": "#2563eb",
+   "description": "Slender one-piece instrument: eyed or plain probe, hook, curette or hollow tube.",
+   "instructions": "Click Tip, then Back. Mid only on the bend of a hollow tube; otherwise press Enter.",
    "subtypes": [],
    "reference_images": [],
    "archived": false

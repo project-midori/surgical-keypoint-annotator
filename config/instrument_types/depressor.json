@@ -1,0 +1,33 @@
+{
+  "id": "depressor",
+  "name": "Depressor",
+  "category": "depressors",
+  "category_name": "Depressors",
+  "color": "#8b5cf6",
+  "description": "Flat one-piece metal depressor. Plain: two rounded ends. Notched: a small keyhole notch in one end.",
+  "instructions": "Click Bulb end, then Far end. Set the subtype. If the end that would show a notch is hidden, leave the subtype unknown.",
+  "subtypes": [
+    {"id": "plain", "name": "Plain"},
+    {"id": "notched", "name": "Notched"}
+  ],
+  "keypoints": [
+    {
+      "id": "bulb_end",
+      "name": "Bulb end",
+      "description": "Outermost point of the end, on the centre line. Notched: the end WITHOUT the notch. Plain: the end with the narrow neck just behind it.",
+      "color": "#ef4444",
+      "shortcut": "1",
+      "required": true
+    },
+    {
+      "id": "far_end",
+      "name": "Far end",
+      "description": "The other end, on the centre line. Notched: midway between the two lobe tips, at the notch mouth. Plain: outermost point of the rounded end.",
+      "color": "#22c55e",
+      "shortcut": "2",
+      "required": true
+    }
+  ],
+  "counting_keypoint": "bulb_end",
+  "skeleton": [["bulb_end", "far_end"]]
+}

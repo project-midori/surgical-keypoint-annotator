@@ -1,0 +1,9 @@
+{
+ "ring_handled_forceps": 1,
+ "thumb_forceps": 2,
+ "mayo_scissors": 3,
+ "retractor": 4,
+ "unclear_tool": 5,
+ "depressor": 6,
+ "probe": 7
+}
