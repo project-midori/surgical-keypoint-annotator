@@ -1,0 +1,15 @@
+[
+ {"id": "depressors_49_63", "name": "Depressors 49-63", "tasks": ["count", "boxes"],
+  "folder": "data/images/my_images/depressors",
+  "files": ["49.jpeg", "50.jpeg", "51.jpeg", "52.jpeg", "53.jpeg", "54.jpeg", "55.jpeg", "56.jpeg",
+            "57.jpeg", "58.jpeg", "59.jpeg", "60.jpeg", "61.jpeg", "62.jpeg", "63.jpeg"]},
+ {"id": "hospitools_general_set", "name": "Hospitools General_Set", "tasks": ["count", "boxes"],
+  "folder": "data/hand_labels/photos/hospitools_general_set"},
+ {"id": "loose_bundle", "name": "Loose bundle", "tasks": ["count", "boxes"],
+  "folder": "data/hand_labels/photos/loose_bundle"},
+ {"id": "ring_stringers", "name": "Old ring stringers", "tasks": ["boxes"],
+  "folder": "../med_green/data/photos"},
+ {"id": "probes_mixed", "name": "Mixed probes (optional)", "tasks": ["types"],
+  "folder": "data/images/my_images/probes", "annotations": "data/annotations/probes.json",
+  "files": ["25.jpeg", "31.jpeg", "43.jpeg", "45.jpeg", "46.jpeg", "47.jpeg", "48.jpeg", "49.jpeg"]}
+]

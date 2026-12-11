@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Temp labeller</title>
+<style>
+  body { margin:0; height:100vh; display:grid; grid-template-columns:210px 1fr 270px; font:13px system-ui, sans-serif;
+         background:#1f2023; color:#eee; overflow:hidden; }
+  aside { overflow:auto; padding:10px; min-height:0; }
+  select, input, textarea, button { font:inherit; color:inherit; background:#2a2b2f; border:1px solid #4a4c53; border-radius:6px; padding:4px 8px; }
+  .wide { width:100%; box-sizing:border-box; }
+  #list div { padding:4px 8px; cursor:pointer; border-radius:5px; }
+  #list div.cur { background:#1d4ed8; }
+  #view { position:relative; overflow:hidden; background:#111; }
+  #img { position:absolute; left:0; top:0; transform-origin:0 0; image-orientation:none; max-width:none; pointer-events:none; }
+  canvas { position:absolute; inset:0; cursor:crosshair; }
+  #count { font-size:28px; width:100%; box-sizing:border-box; }
+  .row { display:flex; gap:6px; align-items:center; margin:4px 0; }
+  .row input[type=number] { width:70px; }
+  .row.sel { outline:1px solid #facc15; border-radius:6px; }
+  button.go { background:#15803d; width:100%; padding:10px; margin-top:12px; }
+  .muted { color:#9a9ca4; }
+  #status.err { color:#f87171; }
+</style>
+</head>
+<body>
+<aside>
+  <select id="setSel" class="wide"></select>
+  <p id="progress" class="muted"></p>
+  <div id="list"></div>
+</aside>
+<div id="view"><img id="img" alt=""><canvas id="overlay"></canvas></div>
+<aside>
+  <div id="countBox">
+    <b>Hand count</b>
+    <input id="count" type="number" min="0">
+    <div class="muted">Shift+click drops a tally dot (again on a dot removes it); the count follows the dots.</div>
+  </div>
+  <div id="boxBox">
+    <p><b>Group boxes</b> <span class="muted">(count per box is optional)</span></p>
+    <div id="boxes"></div>
+    <div class="muted">Drag = new box. Click = select, then drag it to move or drag a corner to resize. Del = delete.<br>
+      Dashed = auto-proposed; Done accepts what is left.</div>
+  </div>
+  <div id="typeBox"><p><b>Type of each tool</b></p><div id="types"></div></div>
+  <p><label><input id="unsure" type="checkbox"> Unsure</label></p>
+  <textarea id="note" class="wide" rows="3" placeholder="Note"></textarea>
+  <button id="done" class="go">Done &amp; next (Enter)</button>
+  <p class="muted">Wheel = zoom, right-drag = pan, 0 = fit, ←/→ = photo</p>
+  <p id="status"></p>
+</aside>
+<script>
+"use strict";
+const TYPES = ["", "eyed_probe", "plain_probe", "hook", "curette", "hollow_tube",
+               "rake", "loop_blade", "handled_blade", "malleable", "unclear_tool"];
+const GRAB_PIXELS = 9, MIN_BOX_PIXELS = 6;
+const $ = id => document.getElementById(id);
+const img = $("img"), canvas = $("overlay"), ctx = canvas.getContext("2d");
+let sets = [], labels = {}, set = null, index = 0, record = null, selected = -1, drag = null;
+let view = { zoom: 1, x: 0, y: 0 };
+
+const photo = () => set.photos[index];
+const toImage = e => [(e.offsetX - view.x) / view.zoom, (e.offsetY - view.y) / view.zoom];
+const toScreen = (x, y) => [x * view.zoom + view.x, y * view.zoom + view.y];
+const near = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]) * view.zoom < GRAB_PIXELS;
+
+function newRecord() {
+  const proposed = set.proposals[photo()] || [];
+  return { count: null, points: [], note: "", unsure: false, done: false, types: {},
+           boxes: proposed.map(box => ({ xywh: box.slice(), count: null, source: "proposed" })) };
+}
+
+async function save() {
+  labels[set.id] = labels[set.id] || {};
+  labels[set.id][photo()] = record;
+  try {
+    const reply = await fetch("/api/save", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ set: set.id, photo: photo(), record }) });
+    if (!reply.ok) throw new Error(reply.status);
+    $("status").textContent = "Saved";
+    $("status").className = "muted";
+  } catch (error) {
+    $("status").textContent = "NOT SAVED: is the server running?";
+    $("status").className = "err";
+  }
+}
+
+function changed() { record.done = false; save(); render(); }
+
+function openSet(id) {
+  set = sets.find(s => s.id === id);
+  localStorage.setItem("tmp:set", id);
+  const firstOpen = set.photos.findIndex(name => !(labels[id] || {})[name]?.done);
+  $("countBox").hidden = !set.tasks.includes("count");
+  $("boxBox").hidden = !set.tasks.includes("boxes");
+  $("typeBox").hidden = !set.tasks.includes("types");
+  openPhoto(Math.max(firstOpen, 0));
+}
+
+function openPhoto(i) {
+  index = Math.min(Math.max(i, 0), set.photos.length - 1);
+  selected = -1;
+  drag = null;
+  document.activeElement.blur();
+  if (!set.photos.length) {
+    index = 0;
+    record = null;
+    img.removeAttribute("src");
+    $("status").textContent = "No photos yet. Copy them into " + set.folder + " and reload.";
+    render();
+    return;
+  }
+  record = (labels[set.id] || {})[photo()] || newRecord();
+  $("status").textContent = "";
+  img.src = `/photo?set=${set.id}&name=${encodeURIComponent(photo())}`;
+  render();
+}
+
+function fit() {
+  canvas.width = $("view").clientWidth;
+  canvas.height = $("view").clientHeight;
+  view.zoom = Math.min(canvas.width / img.naturalWidth, canvas.height / img.naturalHeight) || 1;
+  view.x = (canvas.width - img.naturalWidth * view.zoom) / 2;
+  view.y = (canvas.height - img.naturalHeight * view.zoom) / 2;
+  draw();
+}
+
+function draw() {
+  img.style.transform = `translate(${view.x}px, ${view.y}px) scale(${view.zoom})`;
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  if (!record) return;
+  ctx.font = "bold 14px system-ui";
+  ctx.lineWidth = 2;
+  record.boxes.forEach((box, i) => {
+    const [x, y, w, h] = box.xywh;
+    ctx.strokeStyle = ctx.fillStyle = i === selected ? "#facc15" : "#38bdf8";
+    ctx.setLineDash(box.source === "proposed" ? [7, 5] : []);
+    ctx.strokeRect(...toScreen(x, y), w * view.zoom, h * view.zoom);
+    const [sx, sy] = toScreen(x, y);
+    ctx.fillText(`${i + 1}` + (box.count == null ? "" : ` (${box.count})`), sx + 3, sy + 15);
+  });
+  ctx.setLineDash([]);
+  ctx.fillStyle = "#f472b6";
+  record.points.forEach(point => {
+    ctx.beginPath();
+    ctx.arc(...toScreen(...point), 4, 0, 2 * Math.PI);
+    ctx.fill();
+  });
+  if (set.tasks.includes("types")) drawInstruments();
+}
+
+function drawInstruments() {
+  ctx.strokeStyle = ctx.fillStyle = "#4ade80";
+  (set.instruments[photo()] || []).forEach((tool, i) => {
+    if (!tool.points.length) return;
+    ctx.beginPath();
+    tool.points.forEach(point => ctx.lineTo(...toScreen(...point)));
+    ctx.stroke();
+    ctx.fillText(`#${i + 1}`, ...toScreen(...tool.points[0]));
+  });
+}
+
+function render() {
+  const records = labels[set.id] || {};
+  const done = set.photos.filter(name => records[name]?.done).length;
+  $("progress").textContent = `${done} / ${set.photos.length} done`;
+  $("list").innerHTML = "";
+  set.photos.forEach((name, i) => {
+    const item = document.createElement("div");
+    item.textContent = (records[name]?.done ? "✓ " : "· ") + name;
+    item.className = i === index ? "cur" : "";
+    item.onclick = () => openPhoto(i);
+    $("list").append(item);
+  });
+  $("list").querySelector(".cur")?.scrollIntoView({ block: "nearest" });
+  $("count").value = record?.count ?? "";
+  $("note").value = record?.note ?? "";
+  $("unsure").checked = !!record?.unsure;
+  renderBoxes();
+  renderTypes();
+  draw();
+}
+
+function renderBoxes() {
+  $("boxes").innerHTML = "";
+  (record?.boxes || []).forEach((box, i) => {
+    const row = document.createElement("div");
+    row.className = "row" + (i === selected ? " sel" : "");
+    row.innerHTML = `<span>${i + 1}</span><input type="number" min="0" placeholder="count">
+      <span class="muted">${box.source}</span><button>✕</button>`;
+    const input = row.querySelector("input");
+    input.value = box.count ?? "";
+    input.onchange = () => { box.count = input.value === "" ? null : Number(input.value); changed(); };
+    row.querySelector("span").onclick = () => { selected = i; render(); };
+    row.querySelector("button").onclick = () => removeBox(i);
+    $("boxes").append(row);
+  });
+}
+
+function renderTypes() {
+  $("types").innerHTML = "";
+  if (!record || !set.tasks.includes("types")) return;
+  (set.instruments[photo()] || []).forEach((tool, i) => {
+    const row = document.createElement("div");
+    row.className = "row";
+    row.innerHTML = `<span>#${i + 1}</span><select class="wide">${TYPES.map(t => `<option>${t}</option>`).join("")}</select>`;
+    const select = row.querySelector("select");
+    select.value = record.types[tool.id] || "";
+    select.onchange = () => { record.types[tool.id] = select.value; select.blur(); changed(); };
+    $("types").append(row);
+  });
+}
+
+function removeBox(i) {
+  record.boxes.splice(i, 1);
+  selected = -1;
+  changed();
+}
+
+function toggleTally(point) {
+  const hit = record.points.findIndex(other => near(other, point));
+  if (hit >= 0) record.points.splice(hit, 1);
+  else record.points.push(point.map(Math.round));
+  record.count = record.points.length;
+  changed();
+}
+
+function cornersOf([x, y, w, h]) {
+  return [[x, y], [x + w, y], [x + w, y + h], [x, y + h]];
+}
+
+function smallestBoxAt([px, py]) {
+  const hits = record.boxes
+    .map((box, i) => ({ i, area: box.xywh[2] * box.xywh[3], xywh: box.xywh }))
+    .filter(({ xywh: [x, y, w, h] }) => px >= x && px <= x + w && py >= y && py <= y + h)
+    .sort((a, b) => a.area - b.area);
+  return hits.length ? hits[0].i : -1;
+}
+
+function startDrag(point) {
+  const box = record.boxes[selected];
+  if (box) {
+    const corners = cornersOf(box.xywh);
+    const corner = corners.findIndex(c => near(c, point));
+    if (corner >= 0) return { mode: "shape", anchor: corners[(corner + 2) % 4], from: point };
+    if (smallestBoxAt(point) === selected) return { mode: "move", origin: box.xywh.slice(), from: point };
+  }
+  return { mode: "new", anchor: point, from: point };
+}
+
+function boxBetween(a, b) {
+  const clamp = (value, max) => Math.round(Math.min(Math.max(value, 0), max));
+  const [x0, x1] = [a[0], b[0]].map(v => clamp(v, img.naturalWidth)).sort((p, q) => p - q);
+  const [y0, y1] = [a[1], b[1]].map(v => clamp(v, img.naturalHeight)).sort((p, q) => p - q);
+  return [x0, y0, x1 - x0, y1 - y0];
+}
+
+function applyDrag(point) {
+  if (!drag.active) {
+    if (near(drag.from, point)) return;
+    drag.active = true;
+    if (drag.mode === "new") {
+      record.boxes.push({ xywh: [0, 0, 0, 0], count: null, source: "manual" });
+      selected = record.boxes.length - 1;
+    }
+  }
+  const box = record.boxes[selected];
+  if (box.source === "proposed") box.source = "proposed_edited";
+  if (drag.mode === "move") {
+    const [x, y, w, h] = drag.origin;
+    box.xywh = [Math.round(x + point[0] - drag.from[0]), Math.round(y + point[1] - drag.from[1]), w, h];
+  } else {
+    box.xywh = boxBetween(drag.anchor, point);
+  }
+  draw();
+}
+
+canvas.onmousedown = e => {
+  if (!record) return;
+  document.activeElement.blur();
+  if (e.button !== 0) { drag = { mode: "pan", x: e.clientX - view.x, y: e.clientY - view.y }; return; }
+  if (e.shiftKey && set.tasks.includes("count")) { toggleTally(toImage(e)); return; }
+  if (set.tasks.includes("boxes")) drag = startDrag(toImage(e));
+};
+canvas.onmousemove = e => {
+  if (!drag) return;
+  if (drag.mode !== "pan") { applyDrag(toImage(e)); return; }
+  view.x = e.clientX - drag.x;
+  view.y = e.clientY - drag.y;
+  draw();
+};
+window.onmouseup = () => {
+  const finished = drag;
+  drag = null;
+  if (!finished || finished.mode === "pan") return;
+  if (!finished.active) { selected = smallestBoxAt(finished.from); render(); return; }
+  const [, , w, h] = record.boxes[selected].xywh;
+  if (Math.min(w, h) * view.zoom < MIN_BOX_PIXELS) removeBox(selected);
+  else changed();
+};
+canvas.oncontextmenu = e => e.preventDefault();
+canvas.onwheel = e => {
+  e.preventDefault();
+  const [x, y] = toImage(e);
+  view.zoom *= e.deltaY < 0 ? 1.2 : 1 / 1.2;
+  view.x = e.offsetX - x * view.zoom;
+  view.y = e.offsetY - y * view.zoom;
+  draw();
+};
+
+function finishPhoto() {
+  if (!record) return;
+  document.activeElement.blur();
+  if (set.tasks.includes("count") && record.count == null) {
+    $("status").textContent = "Enter the hand count first.";
+    $("status").className = "err";
+    $("count").focus();
+    return;
+  }
+  record.boxes.forEach(box => { if (box.source === "proposed") box.source = "proposed_accepted"; });
+  record.done = true;
+  save();
+  if (index < set.photos.length - 1) openPhoto(index + 1);
+  else render();
+}
+
+$("count").onchange = e => {
+  if (!record) return;
+  record.count = e.target.value === "" ? null : Number(e.target.value);
+  record.points = [];
+  changed();
+};
+$("note").onchange = e => { if (record) { record.note = e.target.value; changed(); } };
+$("unsure").onchange = e => { if (record) { record.unsure = e.target.checked; changed(); } };
+$("done").onclick = finishPhoto;
+$("setSel").onchange = e => { e.target.blur(); openSet(e.target.value); };
+
+window.onkeydown = e => {
+  if (e.key === "Enter" && e.target.tagName !== "TEXTAREA") { e.preventDefault(); finishPhoto(); return; }
+  if (["INPUT", "TEXTAREA", "SELECT"].includes(e.target.tagName)) return;
+  if (e.key === "ArrowLeft") openPhoto(index - 1);
+  else if (e.key === "ArrowRight") openPhoto(index + 1);
+  else if (e.key === "0") fit();
+  else if (e.key === "Delete" && selected >= 0) removeBox(selected);
+  else if (/^[1-9]$/.test(e.key) && !$("countBox").hidden) $("count").focus();
+};
+img.onload = fit;
+window.onresize = fit;
+
+fetch("/api/state").then(r => r.json()).then(state => {
+  ({ sets, labels } = state);
+  $("setSel").innerHTML = sets.map(s => `<option value="${s.id}">${s.name} (${s.photos.length})</option>`).join("");
+  const last = localStorage.getItem("tmp:set");
+  $("setSel").value = sets.some(s => s.id === last) ? last : sets[0].id;
+  fit();
+  openSet($("setSel").value);
+});
+</script>
+</body>
+</html>
