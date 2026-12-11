@@ -5,11 +5,12 @@
 | Set | Task | Photos come from |
 |---|---|---|
 | Depressors 49-63 | hand count, group boxes | already in the repo |
-| Hospitools General_Set | hand count, group boxes | copy into `data/hand_labels/photos/hospitools_general_set/` |
-| Loose bundle | hand count, group boxes | copy into `data/hand_labels/photos/loose_bundle/` |
+| Hospitools General_Set | hand count, group boxes | `General_Major/General_Set/` in the Hospitools dataset |
+| Loose bundle | hand count, group boxes | photos directly in Hospitools `General_Major/` |
 | Old ring stringers | group boxes | `../med_green/data/photos` |
 | Mixed probes (optional) | type of each tool | already in the repo |
 
+The Hospitools dataset is expected as a symlink at `data/hand_labels/photos/hospitools_general_set`.
 Folders and file lists are in `sets.json`.
 
 ## Auto-proposed boxes

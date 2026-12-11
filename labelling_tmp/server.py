@@ -48,7 +48,7 @@ def photo_names(photo_set):
 
     return sorted(
         path.relative_to(folder).as_posix()
-        for path in folder.rglob("*")
+        for path in folder.glob(photo_set.get("pattern", "**/*"))
         if path.suffix.lower() in IMAGE_SUFFIXES
     )
 
