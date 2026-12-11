@@ -20,6 +20,7 @@
   .row.sel { outline:1px solid #facc15; border-radius:6px; }
   button.go { background:#15803d; width:100%; padding:10px; margin-top:12px; }
   .muted { color:#9a9ca4; }
+  #boxes { max-height:35vh; overflow:auto; }
   #status.err { color:#f87171; }
 </style>
 </head>
@@ -37,7 +38,8 @@
     <div class="muted">Shift+click drops a tally dot (again on a dot removes it); the count follows the dots.</div>
   </div>
   <div id="boxBox">
-    <p><b>Group boxes</b> <span class="muted">(count per box is optional)</span></p>
+    <p><b>Boxes</b></p>
+    <p id="tally"></p>
     <div id="boxes"></div>
     <div class="muted">Drag = new box. Click = select, then drag it to move or drag a corner to resize. Del = delete.<br>
       Dashed = auto-proposed; Done accepts what is left.</div>
@@ -53,7 +55,7 @@
 "use strict";
 const TYPES = ["", "eyed_probe", "plain_probe", "hook", "curette", "hollow_tube",
                "rake", "loop_blade", "handled_blade", "malleable", "unclear_tool"];
-const GRAB_PIXELS = 9, MIN_BOX_PIXELS = 6;
+const GRAB_PIXELS = 9, MIN_BOX_PIXELS = 6, CROWDED_BOXES = 15;
 const $ = id => document.getElementById(id);
 const img = $("img"), canvas = $("overlay"), ctx = canvas.getContext("2d");
 let sets = [], labels = {}, set = null, index = 0, record = null, selected = -1, drag = null;
@@ -64,8 +66,11 @@ const toImage = e => [(e.offsetX - view.x) / view.zoom, (e.offsetY - view.y) / v
 const toScreen = (x, y) => [x * view.zoom + view.x, y * view.zoom + view.y];
 const near = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]) * view.zoom < GRAB_PIXELS;
 
-const proposedBoxes = () => (set.proposals[photo()] || [])
-  .map(box => ({ xywh: box.slice(), count: null, source: "proposed" }));
+// A proposal is [x, y, w, h], or {xywh, label, line} for a single tool.
+const proposedBoxes = () => (set.proposals[photo()] || []).map(proposal => {
+  const { xywh, label, line } = Array.isArray(proposal) ? { xywh: proposal } : proposal;
+  return { xywh: xywh.slice(), count: null, source: "proposed", label, line };
+});
 
 const awaitsReview = name => {
   const saved = (labels[set.id] || {})[name];
@@ -141,15 +146,9 @@ function draw() {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   if (!record) return;
   ctx.font = "bold 14px system-ui";
-  ctx.lineWidth = 2;
-  record.boxes.forEach((box, i) => {
-    const [x, y, w, h] = box.xywh;
-    ctx.strokeStyle = ctx.fillStyle = i === selected ? "#facc15" : "#38bdf8";
-    ctx.setLineDash(box.source === "proposed" ? [7, 5] : []);
-    ctx.strokeRect(...toScreen(x, y), w * view.zoom, h * view.zoom);
-    const [sx, sy] = toScreen(x, y);
-    ctx.fillText(`${i + 1}` + (box.count == null ? "" : ` (${box.count})`), sx + 3, sy + 15);
-  });
+  const crowded = record.boxes.length > CROWDED_BOXES;
+  record.boxes.forEach((box, i) => { if (i !== selected) drawBox(box, i, crowded); });
+  if (record.boxes[selected]) drawBox(record.boxes[selected], selected, false);
   ctx.setLineDash([]);
   ctx.fillStyle = "#f472b6";
   record.points.forEach(point => {
@@ -158,6 +157,26 @@ function draw() {
     ctx.fill();
   });
   if (set.tasks.includes("types")) drawInstruments();
+}
+
+// Crowded photos fade the boxes and number only the selected one.
+function drawBox(box, i, faded) {
+  const [x, y, w, h] = box.xywh;
+  const [sx, sy] = toScreen(x, y);
+  ctx.strokeStyle = ctx.fillStyle = i === selected ? "#facc15" : "#38bdf8";
+  ctx.lineWidth = faded ? 1 : 2;
+  ctx.globalAlpha = faded ? 0.3 : 1;
+  ctx.setLineDash(box.source === "proposed" ? [7, 5] : []);
+  ctx.strokeRect(sx, sy, w * view.zoom, h * view.zoom);
+  ctx.globalAlpha = 1;
+  ctx.setLineDash([]);
+  if (box.line) {
+    ctx.beginPath();
+    ctx.moveTo(...toScreen(box.line[0], box.line[1]));
+    ctx.lineTo(...toScreen(box.line[2], box.line[3]));
+    ctx.stroke();
+  }
+  if (!faded) ctx.fillText(`${i + 1}` + (box.count == null ? "" : ` (${box.count})`), sx + 3, sy + 15);
 }
 
 function drawInstruments() {
@@ -193,19 +212,34 @@ function render() {
   draw();
 }
 
+function renderTally() {
+  const perLabel = {};
+  (record?.boxes || []).forEach(box => {
+    if (box.label) perLabel[box.label] = (perLabel[box.label] || 0) + 1;
+  });
+  const parts = Object.entries(perLabel).map(([label, count]) => `${count} ${label}`);
+  const counted = labels[set.count_set]?.[set.photos[index]]?.count;
+  $("tally").textContent = set.count_set
+    ? `${parts.join(", ") || "no tool boxes"}. Your hand count: ${counted ?? "none"}`
+    : "";
+}
+
 function renderBoxes() {
+  renderTally();
   $("boxes").innerHTML = "";
   (record?.boxes || []).forEach((box, i) => {
     const row = document.createElement("div");
     row.className = "row" + (i === selected ? " sel" : "");
     row.innerHTML = `<span>${i + 1}</span><input type="number" min="0" placeholder="count">
-      <span class="muted">${box.source}</span><button>✕</button>`;
+      <span class="muted">${box.label || ""} ${box.source}</span><button>✕</button>`;
     const input = row.querySelector("input");
     input.value = box.count ?? "";
     input.onchange = () => { box.count = input.value === "" ? null : Number(input.value); changed(); };
     row.querySelector("span").onclick = () => { selected = i; render(); };
     row.querySelector("button").onclick = () => removeBox(i);
+    input.hidden = !!set.count_set;
     $("boxes").append(row);
+    if (i === selected) row.scrollIntoView({ block: "nearest" });
   });
 }
 
@@ -249,13 +283,28 @@ function smallestBoxAt([px, py]) {
   return hits.length ? hits[0].i : -1;
 }
 
+function distanceToLine([px, py], [x1, y1, x2, y2]) {
+  const [dx, dy] = [x2 - x1, y2 - y1];
+  const along = ((px - x1) * dx + (py - y1) * dy) / (dx * dx + dy * dy || 1);
+  const t = Math.min(Math.max(along, 0), 1);
+  return Math.hypot(px - x1 - t * dx, py - y1 - t * dy);
+}
+
+// Boxes of neighbouring tools overlap, so a nearby tool line wins over area.
+function boxAt(point) {
+  const nearest = record.boxes
+    .map((box, i) => ({ i, gap: box.line ? distanceToLine(point, box.line) : Infinity }))
+    .sort((a, b) => a.gap - b.gap)[0];
+  return nearest && nearest.gap * view.zoom < GRAB_PIXELS ? nearest.i : smallestBoxAt(point);
+}
+
 function startDrag(point) {
   const box = record.boxes[selected];
   if (box) {
     const corners = cornersOf(box.xywh);
     const corner = corners.findIndex(c => near(c, point));
     if (corner >= 0) return { mode: "shape", anchor: corners[(corner + 2) % 4], from: point };
-    if (smallestBoxAt(point) === selected) return { mode: "move", origin: box.xywh.slice(), from: point };
+    if (boxAt(point) === selected) return { mode: "move", origin: box.xywh.slice(), from: point };
   }
   return { mode: "new", anchor: point, from: point };
 }
@@ -278,6 +327,7 @@ function applyDrag(point) {
   }
   const box = record.boxes[selected];
   if (box.source === "proposed") box.source = "proposed_edited";
+  delete box.line;
   if (drag.mode === "move") {
     const [x, y, w, h] = drag.origin;
     box.xywh = [Math.round(x + point[0] - drag.from[0]), Math.round(y + point[1] - drag.from[1]), w, h];
@@ -305,7 +355,7 @@ window.onmouseup = () => {
   const finished = drag;
   drag = null;
   if (!finished || finished.mode === "pan") return;
-  if (!finished.active) { selected = smallestBoxAt(finished.from); render(); return; }
+  if (!finished.active) { selected = boxAt(finished.from); render(); return; }
   const [, , w, h] = record.boxes[selected].xywh;
   if (Math.min(w, h) * view.zoom < MIN_BOX_PIXELS) removeBox(selected);
   else changed();
