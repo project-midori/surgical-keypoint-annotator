@@ -7,7 +7,6 @@
 | Depressors 49-63 | hand count, group boxes | already in the repo |
 | Hospitools General_Set | hand count, group boxes | `General_Major/General_Set/` in the Hospitools dataset |
 | Loose bundle | hand count, group boxes | photos directly in Hospitools `General_Major/` |
-| Per tool: depressors, loose bundle, General_Set | review one box per tool | same photos as above |
 | Old ring stringers | group boxes | `../med_green/data/photos` |
 | Mixed probes (optional) | type of each tool | already in the repo |
 
@@ -23,14 +22,6 @@ Put one file per set at `data/hand_labels/proposals/<set id>.json`, then reload.
 Names are relative to the set's folder (`batch1/IMG_x.jpg` for the ring stringers). Coordinates are pixels of
 the unrotated image (EXIF rotation ignored, as in the main annotator). Proposals appear on photos that have no
 boxes yet, including ones already counted; those are marked `?` until you press Enter or edit a box.
-
-A single tool can also be `{"xywh": [x, y, width, height], "label": "ring", "line": [x1, y1, x2, y2]}`.
-
-## Reviewing per-tool boxes
-
-Each tool has a line along its axis; click the line to select that tool's box. Del removes it, dragging inside
-it moves it, dragging a corner resizes it, and dragging elsewhere draws a missing one. The line disappears once
-a box is edited. **Enter accepts every remaining box**, so check the photo first.
 
 ## Output
 
