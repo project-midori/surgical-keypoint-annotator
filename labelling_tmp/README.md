@@ -20,8 +20,8 @@ Put one file per set at `data/hand_labels/proposals/<set id>.json`, then reload.
     {"49.jpeg": [[x, y, width, height]]}
 
 Names are relative to the set's folder (`batch1/IMG_x.jpg` for the ring stringers). Coordinates are pixels of
-the unrotated image (EXIF rotation ignored, as in the main annotator). Proposals appear only on photos that have
-no saved labels yet.
+the unrotated image (EXIF rotation ignored, as in the main annotator). Proposals appear on photos that have no
+boxes yet, including ones already counted; those are marked `?` until you press Enter or edit a box.
 
 ## Output
 

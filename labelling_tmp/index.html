@@ -64,15 +64,26 @@ const toImage = e => [(e.offsetX - view.x) / view.zoom, (e.offsetY - view.y) / v
 const toScreen = (x, y) => [x * view.zoom + view.x, y * view.zoom + view.y];
 const near = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]) * view.zoom < GRAB_PIXELS;
 
-function newRecord() {
-  const proposed = set.proposals[photo()] || [];
-  return { count: null, points: [], note: "", unsure: false, done: false, types: {},
-           boxes: proposed.map(box => ({ xywh: box.slice(), count: null, source: "proposed" })) };
+const proposedBoxes = () => (set.proposals[photo()] || [])
+  .map(box => ({ xywh: box.slice(), count: null, source: "proposed" }));
+
+const awaitsReview = name => {
+  const saved = (labels[set.id] || {})[name];
+  return !!set.proposals[name] && !saved?.proposals_seen && !saved?.boxes.length;
+};
+
+function recordForPhoto() {
+  const saved = (labels[set.id] || {})[photo()];
+  if (!saved) {
+    return { count: null, points: [], note: "", unsure: false, done: false, types: {}, boxes: proposedBoxes() };
+  }
+  return awaitsReview(photo()) ? { ...saved, boxes: proposedBoxes() } : saved;
 }
 
 async function save() {
   labels[set.id] = labels[set.id] || {};
   labels[set.id][photo()] = record;
+  if (set.proposals[photo()]) record.proposals_seen = true;
   try {
     const reply = await fetch("/api/save", { method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ set: set.id, photo: photo(), record }) });
@@ -90,7 +101,7 @@ function changed() { record.done = false; save(); render(); }
 function openSet(id) {
   set = sets.find(s => s.id === id);
   localStorage.setItem("tmp:set", id);
-  const firstOpen = set.photos.findIndex(name => !(labels[id] || {})[name]?.done);
+  const firstOpen = set.photos.findIndex(name => !(labels[id] || {})[name]?.done || awaitsReview(name));
   $("countBox").hidden = !set.tasks.includes("count");
   $("boxBox").hidden = !set.tasks.includes("boxes");
   $("typeBox").hidden = !set.tasks.includes("types");
@@ -110,7 +121,7 @@ function openPhoto(i) {
     render();
     return;
   }
-  record = (labels[set.id] || {})[photo()] || newRecord();
+  record = recordForPhoto();
   $("status").textContent = "";
   img.src = `/photo?set=${set.id}&name=${encodeURIComponent(photo())}`;
   render();
@@ -163,11 +174,12 @@ function drawInstruments() {
 function render() {
   const records = labels[set.id] || {};
   const done = set.photos.filter(name => records[name]?.done).length;
-  $("progress").textContent = `${done} / ${set.photos.length} done`;
+  const pending = set.photos.filter(awaitsReview).length;
+  $("progress").textContent = `${done} / ${set.photos.length} done` + (pending ? `, ${pending} with boxes to review` : "");
   $("list").innerHTML = "";
   set.photos.forEach((name, i) => {
     const item = document.createElement("div");
-    item.textContent = (records[name]?.done ? "✓ " : "· ") + name;
+    item.textContent = (awaitsReview(name) ? "? " : records[name]?.done ? "✓ " : "· ") + name;
     item.className = i === index ? "cur" : "";
     item.onclick = () => openPhoto(i);
     $("list").append(item);
