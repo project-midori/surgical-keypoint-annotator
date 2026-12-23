@@ -1,0 +1,55 @@
+image,probe,arrangement,viewpoint,notes
+1.jpeg,1,spread_out,overhead,layout=S1_single; session=session1; eyed probe
+2.jpeg,1,spread_out,overhead,layout=S1_single; session=session1; eyed probe
+3.jpeg,1,spread_out,overhead,layout=S1_single; session=session1; eyed probe
+4.jpeg,1,spread_out,overhead,layout=S1_single; session=session1; eyed probe
+5.jpeg,1,spread_out,overhead,layout=S1_single; session=session1; eyed probe; no paper squares
+6.jpeg,2,spread_out,overhead,layout=S2_front_row; session=session1; 2 eyed probes; no paper squares
+7.jpeg,1,spread_out,overhead,layout=S1_single; session=session1; probe; no paper squares
+8.jpeg,3,spread_out,overhead,layout=S2_front_row; session=session1; 3 eyed probes
+9.jpeg,3,partially_overlapping,overhead,layout=S2_front_row; session=session1; eye ends touching
+10.jpeg,3,partially_overlapping,overhead,layout=S2_front_row; session=session1; 2 probes crossing
+11.jpeg,3,spread_out,overhead,layout=S2_front_row; session=session1; 3 probes in tray
+12.jpeg,1,spread_out,overhead,layout=S1_single; session=session1; hook
+13.jpeg,1,spread_out,overhead,layout=S1_single; session=session1; hook
+14.jpeg,1,spread_out,overhead,layout=R1_single; session=session1; Volkmann 1 prong
+15.jpeg,1,spread_out,overhead,layout=R1_single; session=session1; Volkmann 1 prong
+16.jpeg,1,spread_out,overhead,layout=R1_single; session=session1; Volkmann 2 prongs
+17.jpeg,1,spread_out,overhead,layout=R1_single; session=session1; Volkmann 2 prongs
+18.jpeg,1,spread_out,overhead,layout=S1_single; session=session1; curette
+19.jpeg,1,spread_out,overhead,layout=S1_single; session=session1; curette
+20.jpeg,1,spread_out,overhead,layout=R1_single; session=session1; loop-handle blade
+21.jpeg,1,spread_out,overhead,layout=R1_single; session=session1; NEW tool: flat-handle angled blade retractor
+22.jpeg,1,spread_out,overhead,layout=S1_single; session=session1; hollow tube
+23.jpeg,3,spread_out,overhead,"layout=S2_front_row; session=session1; curette, tube, probe; tray edge"
+24.jpeg,4,spread_out,overhead,"layout=S2_front_row; session=session1; probe, curette, hook, probe"
+25.jpeg,5,spread_out,overhead,layout=mixed; session=session1; Volkmann 1 prong with 4 slender
+26.jpeg,1,spread_out,overhead,layout=U_single; session=session1; corkscrew wire
+27.jpeg,3,partially_overlapping,overhead,layout=S2_front_row; session=session1; hook crosses probe
+28.jpeg,3,partially_overlapping,overhead,layout=S2_front_row; session=session1; probes cross
+29.jpeg,3,partially_overlapping,overhead,layout=S2_front_row; session=session1; probes cross
+30.jpeg,3,partially_overlapping,overhead,layout=S2_front_row; session=session1; probes cross (star)
+31.jpeg,5,spread_out,overhead,layout=mixed; session=session1; Volkmann 1 prong with 4 slender; tray
+32.jpeg,5,partially_overlapping,overhead,layout=S2_front_row; session=session1; tray
+33.jpeg,5,partially_overlapping,overhead,"layout=S2_front_row; session=session1; whole tray, higher"
+34.jpeg,5,partially_overlapping,overhead,layout=S2_front_row; session=session1
+35.jpeg,4,spread_out,overhead,layout=S2_front_row; session=session1; tools cut at image edge
+36.jpeg,4,spread_out,overhead,layout=S2_front_row; session=session1; tools cut at image edge
+37.jpeg,4,spread_out,overhead,layout=S2_front_row; session=session1; parallel row
+38.jpeg,4,partially_overlapping,overhead,layout=S2_front_row; session=session1; hook over probe
+39.jpeg,4,partially_overlapping,overhead,layout=S2_front_row; session=session1; hook crosses probe
+40.jpeg,3,spread_out,overhead,layout=S2_front_row; session=session1; parallel row
+41.jpeg,3,spread_out,overhead,layout=S2_front_row; session=session1; parallel row
+42.jpeg,3,spread_out,oblique,layout=S2_front_row; session=session1; slightly angled; one end cut
+43.jpeg,5,spread_out,overhead,layout=mixed; session=session1; corkscrew wire with 4 slender
+44.jpeg,2,spread_out,overhead,"layout=S2_front_row; session=session1; probe, tube"
+45.jpeg,3,spread_out,overhead,"layout=mixed; session=session1; Volkmann 1 prong, probe, tube"
+46.jpeg,4,spread_out,overhead,"layout=mixed; session=session1; loop blade, 2 probes, tube"
+47.jpeg,4,spread_out,overhead,"layout=mixed; session=session1; loop blade, 2 probes, tube flipped"
+48.jpeg,5,partially_overlapping,overhead,layout=mixed; session=session1; probe under loop blade
+49.jpeg,7,partially_overlapping,overhead,layout=mixed; session=session1; 7 tools
+50.jpeg,3,spread_out,overhead,layout=S2_front_row; session=session1; 2 probes almost touching
+51.jpeg,3,packed,overhead,layout=S2_front_row; session=session1; probes touching
+52.jpeg,3,partially_overlapping,overhead,layout=S2_front_row; session=session1; eye ends overlap
+53.jpeg,3,partially_overlapping,overhead,layout=S2_front_row; session=session1; converging
+54.jpeg,3,spread_out,overhead,layout=S2_front_row; session=session1; tray
