@@ -929,7 +929,9 @@ function renderTypeSelect() {
   $("typeSel").value = S.typeId || "";
   const t = S.types.get(S.typeId);
   $("subSel").innerHTML = subtypeOptions(t, S.subtype);
+  $("subSel").parentElement.hidden = !hasSubtypes(t);
 }
+const hasSubtypes = t => !!(t && t.subtypes && t.subtypes.length);
 function subtypeOptions(t, cur) {
   const opts = [["", "— unspecified —"], [S.consts.unknown_subtype || "unknown", "Unknown / can't tell"], ...((t && t.subtypes) || []).map(s => [s.id, s.name])];
   return opts.map(([v, n]) => `<option value="${esc(v)}" ${String(cur ?? "") === v ? "selected" : ""}>${esc(n)}</option>`).join("");
@@ -986,7 +988,7 @@ function renderInstPanel() {
     more = `<details id="ipMore" style="margin-top:10px" ${S.ipMoreOpen ? "open" : ""}><summary>Instance details</summary><div class="kv">
         <span class="muted">ID</span><span class="mono">${esc(inst.instance_id)}</span>
         <span class="muted">Type</span><select id="ipType">${sameSchemaTypes.map(t => `<option value="${esc(t.id)}" ${t.id === inst.instrument_type ? "selected" : ""}>${esc(t.name)}</option>`).join("")}</select>
-        <span class="muted">Subtype</span><select id="ipSub">${subtypeOptions(S.types.get(inst.instrument_type), inst.subtype)}</select>
+        ${hasSubtypes(S.types.get(inst.instrument_type)) || inst.subtype ? `<span class="muted">Subtype</span><select id="ipSub">${subtypeOptions(S.types.get(inst.instrument_type), inst.subtype)}</select>` : ""}
         <span class="muted">Schema</span><span class="mono">${esc(inst.keypoint_schema)} v${esc(inst.schema_version)}${sc && sc.outdated ? ' <span class="badge warn">outdated</span>' : ""}</span></div>
         <textarea id="ipNotes" rows="2" placeholder="Instance notes" style="margin-top:6px">${esc(inst.notes || "")}</textarea>
         <button class="tiny danger" id="ipDel" title="Delete instance (Shift+Delete)" style="margin-top:6px">Delete instance</button></details>`;
@@ -996,7 +998,7 @@ function renderInstPanel() {
     $("ipDone").onclick = completeInstance; $("ipReview").onclick = toggleReview; $("ipDel").onclick = deleteInstance;
     $("ipMore").ontoggle = e => { S.ipMoreOpen = e.target.open; };
     $("ipType").onchange = e => mutate(() => { inst.instrument_type = e.target.value; inst.subtype = null; });
-    $("ipSub").onchange = e => mutate(() => { inst.subtype = e.target.value || null; });
+    if ($("ipSub")) $("ipSub").onchange = e => mutate(() => { inst.subtype = e.target.value || null; });
     $("ipNotes").onchange = e => mutate(() => { inst.notes = e.target.value; });
   }
   if ($("ipCancel")) $("ipCancel").onclick = () => { S.pending = false; S.target = null; render(); };
