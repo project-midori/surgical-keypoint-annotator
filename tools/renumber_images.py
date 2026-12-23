@@ -2,9 +2,9 @@
 file. It also writes each annotated image's counts (expected_count, expected_count_by_category,
 expected_count_by_type) from its instances.
 
-    python tools/renumber_images.py                      # my_images, folder data/images/my_images/thumb_forceps
+    python tools/renumber_images.py                      # dataset and folder thumb_forceps
     python tools/renumber_images.py --dry-run            # only print what would change
-    python tools/renumber_images.py --dataset my_images --folder data/images/my_images/thumb_forceps
+    python tools/renumber_images.py --dataset thumb_forceps --folder data/images/my_images/thumb_forceps
 
 Order: images that are already numbered keep their place, then every other name in natural order, so
 "... 14.44.44.jpeg" < "... 14.44.44 (1).jpeg" < "... (2)" < "... (10)". Running it again after new photos are
@@ -13,6 +13,10 @@ would need an image library, would make the files several times larger and would
 
 Close the annotator page first (unsaved edits in an open page belong to the old file names). Before anything
 changes, a copy of the annotation file and an old -> new name map (CSV) go to data/annotations/.backups/.
+
+Use it for datasets whose counts come from the annotations (thumb_forceps, depressors). A dataset with a manifest
+(probes, sample_trays) keeps its manifest rows under the old names, and this tool does not rename them. See the
+README, "Renumbering photos", for the rest (what stops it, what to do after a crash).
 """
 import argparse
 import csv
@@ -31,6 +35,7 @@ IMAGE_EXTS = (".jpg", ".jpeg", ".png")
 
 
 def sort_key(path):
+    """Numbered names first, by number; every other name after them in natural order (digits compared as numbers)."""
     stem = path.stem
     if stem.isdigit():
         return (0, int(stem), [])
@@ -66,8 +71,9 @@ def rename_files(pairs):
 
 
 def main():
+    """Plan the new names, check them against the annotation file, back up, rename the photos, write the labels."""
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    ap.add_argument("--dataset", default="my_images", help="dataset id in config/datasets.json")
+    ap.add_argument("--dataset", default="thumb_forceps", help="dataset id in config/datasets.json")
     ap.add_argument("--folder", default="data/images/my_images/thumb_forceps", help="image folder, repo-relative")
     ap.add_argument("--datasets", default="config/datasets.json")
     ap.add_argument("--instruments", default="config/instruments.json")
