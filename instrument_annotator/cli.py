@@ -118,6 +118,8 @@ def cmd_export(a):
         kw = {}
     elif a.format in ("heatmap", "coco"):
         kw = {"types": kw["types"], "categories": kw["categories"]}
+        if a.format == "coco":
+            kw.update(bbox_pad_frac=a.bbox_pad, completed_only=a.completed_only)
     elif a.format == "counting":
         kw = {k: kw[k] for k in ("types", "categories", "min_visibility")}
     else:
@@ -127,6 +129,19 @@ def cmd_export(a):
     _protect(out, a.force, ann_path, _rel(ds["legacy_labels"]) if ds.get("legacy_labels") and not a.allow_overwrite_legacy else None)
     core.atomic_write_json(out, data, indent=None if a.format in ("legacy", "coco") else 1)
     print(f"wrote {out}")
+
+
+def cmd_import_coco(a):
+    """Convert a file written by `export --format coco` back to a native annotation file (and, with --config-out, the
+    instrument configuration stored in it). Never overwrites an existing file."""
+    ann, cfg = core.import_coco(core.load_json(_rel(a.file)))
+    outputs = [(_rel(a.out), ann)] + ([(_rel(a.config_out), cfg)] if a.config_out else [])
+    for path, _ in outputs:
+        if path.exists():
+            sys.exit(f"{path} already exists; choose a new file name (import-coco never overwrites)")
+    for path, data in outputs:
+        core.atomic_write_json(path, data)
+        print(f"wrote {path}")
 
 
 def cmd_validate(a):
@@ -355,7 +370,17 @@ def main(argv=None):
     e.add_argument("--force", action="store_true")
     e.add_argument("--allow-overwrite-legacy", action="store_true",
                    help="allow --out to be the dataset's legacy points file (deliberate regeneration)")
+    e.add_argument("--bbox-pad", type=float, default=0.02,
+                   help="coco: box padding as a fraction of the shorter image side (default 0.02)")
+    e.add_argument("--completed-only", action="store_true",
+                   help="coco: only completed images in images/annotations (the rest is kept under 'native')")
     e.set_defaults(fn=cmd_export)
+
+    ic = sub.add_parser("import-coco", help="convert a COCO export back to the native annotation format")
+    ic.add_argument("file")
+    ic.add_argument("--out", required=True, help="new native annotation file")
+    ic.add_argument("--config-out", help="also write the instrument configuration stored in the COCO file")
+    ic.set_defaults(fn=cmd_import_coco)
 
     v = sub.add_parser("validate", help="validate a dataset's annotations")
     v.add_argument("--dataset")

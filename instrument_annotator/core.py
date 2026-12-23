@@ -25,7 +25,7 @@ import os
 import re
 import struct
 import xml.etree.ElementTree as ET
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 
 ANNOTATION_FORMAT = "surgical-instrument-annotations"
 ANNOTATION_SCHEMA_VERSION = "2.0"
@@ -99,7 +99,7 @@ def safe_path(root, rel, must_exist=False):
     if not isinstance(rel, str) or not rel or "\x00" in rel:
         raise AnnotationError(f"invalid path: {rel!r}")
     rel_p = Path(rel.replace("\\", "/"))
-    if rel_p.is_absolute() or rel_p.drive or any(part == ".." for part in rel_p.parts):
+    if rel_p.is_absolute() or rel_p.drive or PureWindowsPath(rel.replace("\\", "/")).drive or any(part == ".." for part in rel_p.parts):
         raise AnnotationError(f"path must be relative to the repo root: {rel!r}")
     if any(part.startswith(".") for part in rel_p.parts):
         raise AnnotationError(f"hidden paths are not allowed: {rel!r}")
@@ -860,6 +860,8 @@ def effective_expected(rec, derived=None):
 
 COUNT_FIELDS = ("expected_count", "expected_count_source", "expected_count_by_category", "expected_count_by_type")
 COUNT_SOURCE_ANNOTATIONS = "annotations"
+COCO_NATIVE_VERSION = 1
+COCO_CATEGORY_IDS_FILE = "config/coco_category_ids.json"
 
 
 def instance_counts(rec, cfg):
@@ -1294,77 +1296,168 @@ def export_heatmap(ann, cfg, types=None, categories=None, ds=None, root=None):
             "schemas": schemas, "images": images}
 
 
-def export_coco(ann, cfg, types=None, categories=None, bbox_pad_frac=0.02, min_box=None):
-    """COCO keypoints. Categories = instrument types (keypoints/skeleton of the CURRENT schema version).
+def coco_category_ids(cfg, known=None):
+    """{type_id: COCO category id}. Known ids are never changed or reused; new types get the next free number."""
+    ids = dict(known or {})
+    next_id = max(ids.values(), default=0) + 1
+    for t in cfg.get("instrument_types", []):
+        if t["id"] not in ids:
+            ids[t["id"]] = next_id
+            next_id += 1
+    return ids
 
-    No boxes or masks are annotated: 'bbox' is the extent of the located keypoints padded by
-    bbox_pad_frac * min(width, height), 'area' is the box area, 'segmentation' is empty. Each annotation
-    carries "bbox_source": "derived_from_keypoints" and the info block says so. Instances on an older schema
-    version are migrated on the fly; instances without any located keypoint are skipped (counted in info).
+
+def _stored_coco_category_ids(cfg, root):
+    """coco_category_ids() with the ids kept in config/coco_category_ids.json. Types that are new are appended and the
+    file is rewritten, so an export can change that file (commit it)."""
+    path = Path(root) / COCO_CATEGORY_IDS_FILE
+    known = load_json(path) if path.exists() else {}
+    ids = coco_category_ids(cfg, known)
+    if ids != known:
+        atomic_write_json(path, ids)
+    return ids
+
+
+def _coco_keypoints(inst, schema):
+    """(flat [x, y, v] list, state per keypoint, xs, ys) in the schema's keypoint order."""
+    kps, flat, states, xs, ys = inst.get("keypoints") or {}, [], [], [], []
+    for k in keypoint_ids(schema):
+        kp = kps.get(k)
+        if instance_located(kp):
+            flat += [float(kp["x"]), float(kp["y"]), int(kp["visibility"])]
+            states.append("visible" if kp["visibility"] == 2 else "occluded")
+            xs.append(kp["x"])
+            ys.append(kp["y"])
+        else:
+            flat += [0, 0, 0]
+            states.append("absent" if kp is None else "unknown")
+    return flat, states, xs, ys
+
+
+def _coco_instance(inst, idx, selected):
+    """(fields of the COCO annotation, None), or (None, reason) if the instance cannot be a COCO annotation."""
+    t = idx["types"].get(inst.get("instrument_type"))
+    if t is None:
+        return None, "unknown_type"
+    if t["id"] not in selected:
+        return None, "filtered_out"
+    schema = idx["schemas"][t["keypoint_schema"]]
+    if inst.get("keypoint_schema") != schema["id"]:
+        return None, "schema_mismatch"
+    try:
+        current, _ = migrate_instance(inst, schema)
+    except AnnotationError:
+        return None, "schema_mismatch"
+    flat, states, xs, ys = _coco_keypoints(current, schema)
+    if not xs:
+        return None, "no_located_keypoint"
+    return {"type": t["id"], "keypoints": flat, "keypoint_states": states, "xs": xs, "ys": ys}, None
+
+
+def _derived_box(xs, ys, width, height, pad):
+    """COCO [x, y, w, h] of the located keypoints, `pad` pixels wider on every side, cut off at the image border."""
+    x0, y0 = max(0.0, min(xs) - pad), max(0.0, min(ys) - pad)
+    x1, y1 = max(xs) + pad, max(ys) + pad
+    if width and height:
+        x1, y1 = min(float(width), x1), min(float(height), y1)
+    return [round(x0, 2), round(y0, 2), round(x1 - x0, 2), round(y1 - y0, 2)]
+
+
+def export_coco(ann, cfg, types=None, categories=None, bbox_pad_frac=0.02, min_box=None, category_ids=None,
+                completed_only=False, ds=None, root=None):
+    """COCO keypoints, plus everything else under "native" keys so that import_coco() returns the exact input.
+
+    Categories = instrument types (keypoints/skeleton of the CURRENT schema version). No boxes or masks are
+    annotated: 'bbox' is the extent of the located keypoints padded by bbox_pad_frac * min(width, height),
+    'segmentation' is empty. What cannot or should not be a COCO annotation (no located keypoint, unknown type,
+    filtered out, unfinished image with completed_only) is kept under coco["native"], never dropped.
     """
     idx = index_config(cfg)
     sel_types = [t for t in idx["types"].values() if (not types or t["id"] in types)
                  and (not categories or set(category_ancestors(idx, t.get("category"))) & set(categories))]
-    cat_ids, cats = {}, []
-    for i, t in enumerate(sel_types, 1):
+    category_ids = category_ids or coco_category_ids(cfg)
+    cats = []
+    for t in sorted(sel_types, key=lambda t: category_ids[t["id"]]):
         schema = idx["schemas"][t["keypoint_schema"]]
         ids = keypoint_ids(schema)
-        cat_ids[t["id"]] = i
-        cats.append({"id": i, "name": t["id"], "display_name": t.get("name"), "supercategory": t.get("category"),
-                     "keypoints": ids, "skeleton": [[ids.index(a) + 1, ids.index(b) + 1] for a, b in schema.get("skeleton", [])],
+        cats.append({"id": category_ids[t["id"]], "name": t["id"], "display_name": t.get("name"),
+                     "supercategory": t.get("category"), "keypoints": ids,
+                     "skeleton": [[ids.index(a) + 1, ids.index(b) + 1] for a, b in schema.get("skeleton", [])],
                      "keypoint_schema": f"{schema['id']}@{schema['version']}",
                      "flip_pairs": [[ids.index(a) + 1, ids.index(b) + 1] for a, b in schema.get("symmetric_pairs", [])]})
-    images, annos, skipped = [], [], 0
+    selected = {t["id"] for t in sel_types}
+    order = {path: i for i, path in enumerate(ann.get("images", {}))}
+    images, annos, other_images, other_instances = [], [], [], []
+    skipped = 0
     for n, (path, rec) in enumerate(sorted(ann.get("images", {}).items()), 1):
+        if completed_only and rec.get("status") != "complete":
+            other_images.append({"index": order[path], "path": path, "record": rec})
+            continue
         W, H = rec.get("width"), rec.get("height")
-        images.append({"id": n, "file_name": path, "width": W, "height": H, "image_key": rec.get("image_id")})
+        record = {**rec, "instances": []} if "instances" in rec else dict(rec)
+        native = {"index": order[path], "path": path, "record": record}
+        row = manifest_entry(path, ds, root) if ds and root else None
+        if row:
+            native["dataset_manifest"] = row
+        images.append({"id": n, "file_name": path, "width": W, "height": H, "image_key": rec.get("image_id"),
+                       "annotation_status": rec.get("status"), "native": native})
         pad = bbox_pad_frac * min(W, H) if W and H else (min_box or 20)
-        for inst, t in _select_instances(rec, idx, [x["id"] for x in sel_types]):
-            schema = idx["schemas"][t["keypoint_schema"]]
-            if inst.get("keypoint_schema") != schema["id"]:
-                skipped += 1
+        for position, inst in enumerate(rec.get("instances") or []):
+            fields, reason = _coco_instance(inst, idx, selected)
+            if reason:
+                other_instances.append({"image_id": n, "index": position, "reason": reason, "instance": inst})
+                skipped += reason != "filtered_out"
                 continue
-            try:
-                inst2, _ = migrate_instance(inst, schema)
-            except AnnotationError:
-                skipped += 1
-                continue
-            kps, flat, xs, ys = inst2.get("keypoints") or {}, [], [], []
-            for k in keypoint_ids(schema):
-                kp = kps.get(k)
-                if instance_located(kp):
-                    flat += [float(kp["x"]), float(kp["y"]), int(kp["visibility"])]
-                    xs.append(kp["x"])
-                    ys.append(kp["y"])
-                else:
-                    flat += [0, 0, 0]
-            if not xs:
-                skipped += 1
-                continue
-            x0, y0 = max(0.0, min(xs) - pad), max(0.0, min(ys) - pad)
-            x1, y1 = max(xs) + pad, max(ys) + pad
-            if W and H:
-                x1, y1 = min(float(W), x1), min(float(H), y1)
-            bw, bh = round(x1 - x0, 2), round(y1 - y0, 2)
-            annos.append({"id": len(annos) + 1, "image_id": n, "category_id": cat_ids[t["id"]],
-                          "keypoints": flat, "num_keypoints": len(xs), "bbox": [round(x0, 2), round(y0, 2), bw, bh],
-                          "area": round(bw * bh, 2), "iscrowd": 0, "segmentation": [],
+            bbox = _derived_box(fields["xs"], fields["ys"], W, H, pad)
+            annos.append({"id": len(annos) + 1, "image_id": n, "category_id": category_ids[fields["type"]],
+                          "keypoints": fields["keypoints"], "num_keypoints": len(fields["xs"]), "bbox": bbox,
+                          "area": round(bbox[2] * bbox[3], 2), "iscrowd": 0, "segmentation": [],
                           "bbox_source": "derived_from_keypoints", "area_source": "derived_from_bbox",
                           "instance_id": inst.get("instance_id"), "subtype": inst.get("subtype"),
-                          "status": inst.get("status")})
-    return {"info": {"description": "Surgical instrument keypoints exported from the annotation tool. "
+                          "status": inst.get("status"), "keypoint_states": fields["keypoint_states"],
+                          "native": {"index": position, "instance": inst}})
+    header = {**ann, "images": {}} if "images" in ann else dict(ann)
+    coco = {"info": {"description": "Surgical instrument keypoints exported from the annotation tool. "
                      "Bounding boxes and areas are NOT manually annotated: bbox = extent of located keypoints "
                      f"padded by {bbox_pad_frac} x min(image side); area = bbox area; no segmentation. "
                      "Unlabelled keypoints are (0, 0, 0).", "date_created": now_iso(),
-                     "version": ANNOTATION_SCHEMA_VERSION, "skipped_instances": skipped},
-            "images": images, "annotations": annos, "categories": cats}
+                     "version": ANNOTATION_SCHEMA_VERSION, "skipped_instances": skipped,
+                     "completed_only": completed_only, "bbox_pad_frac": bbox_pad_frac},
+            "images": images, "annotations": annos, "categories": cats,
+            "native": {"version": COCO_NATIVE_VERSION, "annotation_file": header, "instrument_config": cfg,
+                       "unexported_images": other_images, "unexported_instances": other_instances}}
+    if import_coco(json.loads(json.dumps(coco))) != (ann, cfg):
+        raise AnnotationError("COCO export does not convert back to the original annotations")
+    return coco
+
+
+def import_coco(coco):
+    """(annotations, instrument config) exactly as they were when export_coco() wrote the file."""
+    native = coco.get("native") or {}
+    if native.get("version") != COCO_NATIVE_VERSION:
+        raise AnnotationError("this COCO file has no 'native' block from this tool, so it cannot be converted back")
+    instances = {}
+    for a in coco["annotations"]:
+        instances.setdefault(a["image_id"], []).append((a["native"]["index"], a["native"]["instance"]))
+    for other in native["unexported_instances"]:
+        instances.setdefault(other["image_id"], []).append((other["index"], other["instance"]))
+    records = [(u["index"], u["path"], u["record"]) for u in native["unexported_images"]]
+    for image in coco["images"]:
+        record = dict(image["native"]["record"])
+        if "instances" in record:
+            record["instances"] = [inst for _, inst in sorted(instances.get(image["id"], []), key=lambda p: p[0])]
+        records.append((image["native"]["index"], image["native"]["path"], record))
+    ann = dict(native["annotation_file"])
+    if "images" in ann:
+        ann["images"] = {path: record for _, path, record in sorted(records, key=lambda r: r[0])}
+    return ann, native["instrument_config"]
 
 
 EXPORTERS = ("native", "legacy", "counting", "heatmap", "coco")
 
 
 def run_export(fmt, ann, cfg, ds=None, root=None, types=None, categories=None, field_maps=None,
-               include_legacy=True, min_visibility=1):
+               include_legacy=True, min_visibility=1, bbox_pad_frac=0.02, completed_only=False):
     if fmt == "native":
         return export_native(ann)
     if fmt == "legacy":
@@ -1375,7 +1468,9 @@ def run_export(fmt, ann, cfg, ds=None, root=None, types=None, categories=None, f
     if fmt == "heatmap":
         return export_heatmap(ann, cfg, types, categories, ds, root)
     if fmt == "coco":
-        return export_coco(ann, cfg, types, categories)
+        ids = _stored_coco_category_ids(cfg, root) if root else None
+        return export_coco(ann, cfg, types, categories, bbox_pad_frac=bbox_pad_frac, category_ids=ids,
+                           completed_only=completed_only, ds=ds, root=root)
     raise AnnotationError(f"unknown export format '{fmt}' (choose from {', '.join(EXPORTERS)})")
 
 

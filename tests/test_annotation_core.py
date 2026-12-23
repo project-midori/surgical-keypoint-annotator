@@ -424,6 +424,48 @@ class ExportTests(unittest.TestCase):
         self.assertIn("NOT manually annotated", coco["info"]["description"])
         json.dumps(coco)  # serialisable
 
+    def _awkward_ann(self):
+        ann = self._thumb_ann()
+        path, rec = next(iter(ann["images"].items()))
+        rec["notes"] = "image note"
+        extra = copy.deepcopy(rec["instances"][0])
+        extra.update(instance_id="inst_900", notes="instance note", instrument_type="not_a_type")
+        empty = copy.deepcopy(rec["instances"][0])
+        empty.update(instance_id="inst_901", keypoints={k: {"x": None, "y": None, "visibility": 0}
+                                                       for k in empty["keypoints"]})
+        rec["instances"] += [extra, empty]
+        ann["images"]["zz/unfinished.png"] = {**copy.deepcopy(rec), "status": "in_progress"}
+        return ann
+
+    def test_coco_export_converts_back_without_loss(self):
+        ann = self._awkward_ann()
+        original = copy.deepcopy(ann)
+        for options in ({}, {"completed_only": True}, {"types": ["thumb_forceps"]}):
+            coco = json.loads(json.dumps(core.export_coco(ann, self.cfg, **options)))
+            self.assertEqual(core.import_coco(coco), (original, self.cfg), options)
+        self.assertEqual(ann, original)
+
+    def test_coco_export_keeps_untrainable_instances_aside(self):
+        coco = core.export_coco(self._awkward_ann(), self.cfg)
+        reasons = {i["reason"] for i in coco["native"]["unexported_instances"]}
+        self.assertTrue({"unknown_type", "no_located_keypoint"} <= reasons)
+        self.assertNotIn("inst_901", {a["instance_id"] for a in coco["annotations"]})
+
+    def test_coco_export_completed_only(self):
+        coco = core.export_coco(self._awkward_ann(), self.cfg, completed_only=True)
+        self.assertTrue(all(i["annotation_status"] == "complete" for i in coco["images"]))
+        self.assertIn("zz/unfinished.png", [u["path"] for u in coco["native"]["unexported_images"]])
+
+    def test_coco_category_ids_never_change(self):
+        known = {"gone_type": 1, "thumb_forceps": 7}
+        ids = core.coco_category_ids(self.cfg, known)
+        self.assertEqual((ids["gone_type"], ids["thumb_forceps"]), (1, 7))
+        self.assertEqual(len(set(ids.values())), len(ids))
+
+    def test_import_coco_rejects_foreign_files(self):
+        with self.assertRaises(core.AnnotationError):
+            core.import_coco({"images": [], "annotations": [], "categories": []})
+
     def test_run_export_rejects_unknown_format(self):
         with self.assertRaises(core.AnnotationError):
             core.run_export("yolo", {"images": {}}, self.cfg)
