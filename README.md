@@ -8,6 +8,8 @@ one instance per physical instrument, each with the keypoints of its type (e.g. 
 centre, tip A, tip B). Instrument types and their keypoint conventions are **configuration** you edit in the tool,
 so a new instrument needs no code change. Python standard library only, no build step, no packages to install.
 
+The tool was written by Jeewantha Sadaruwan ([original repository](https://github.com/JeewanthaSadaruwan/surgical-keypoint-annotator)). This copy keeps it unchanged in behaviour and adds the project-midori instrument types (probes, depressors), automatic image counts, `tools/renumber_images.py`, and a lossless COCO export with `import-coco`.
+
 ![Surgical Instrument Annotator](docs/img/01_main_screen.png)
 
 *1 dataset · 2 images (green ✓ = done) · 3 instruments in this image · 4 instrument type · 5 subtype · 6 keypoints
@@ -15,39 +17,43 @@ in click order · 7 visibility · 8 location (cursor, point, files) · 9 count �
 classes · 12 save status*
 
 Quick start:
-```powershell
-git clone https://github.com/JeewanthaSadaruwan/surgical-keypoint-annotator.git
+```bash
+git clone -b desan/thumb_forceps_data https://github.com/project-midori/surgical-keypoint-annotator.git
 cd surgical-keypoint-annotator
 python -m instrument_annotator.server        # then open http://localhost:8780/
 ```
+(`-b desan/thumb_forceps_data` is the branch that holds this version until it is merged into `main`. The commands in this README work in any shell.)
 
 ```
 surgical-keypoint-annotator/
 ├── instrument_annotator/      the tool (Python package)
 │   ├── server.py              local web server + JSON API
 │   ├── core.py                formats, validation, migrations, exports
-│   ├── cli.py                 command line: migrate / export / validate / migrate-schema
+│   ├── cli.py                 command line: migrate / export / import-coco / validate / migrate-schema
 │   └── static/                the web page (index.html, view.js)
 ├── config/
 │   ├── instruments.json       ALL instrument types, keypoint schemas, categories (what the tool reads)
 │   ├── instrument_types/      one easy JSON file per instrument type -> added with `cli add-instrument`
+│   ├── coco_category_ids.json fixed COCO category id of every instrument type (never changes; commit it)
 │   └── datasets.json          which images belong to which dataset + where their expected counts come from
 ├── data/
 │   ├── images/demo/           3 synthetic trays to try the tool on
 │   ├── images/sample_trays/   5 synthetic trays (3 instrument types) + manifest.csv + reference_annotations.json
 │   ├── images/my_images/      ← put your own photos here
 │   └── annotations/           annotations written by the tool (one JSON file per dataset) + .backups/
-├── exports/                   default output folder of the CLI exports
+├── docs/                      annotation rules for the probe and depressor sets, with point diagrams (img/rules/)
+├── exports/                   default output folder of the CLI exports (created on demand)
 ├── tests/                     unit, server and browser tests
-├── tools/                     make_demo_images.py, make_sample_dataset.py (regenerate the synthetic images)
+├── tools/                     make_demo_images.py, make_sample_dataset.py (regenerate the synthetic images),
+│                              renumber_images.py (rename a photo folder to 1..N and update the labels)
 ├── start_annotator.bat        double-click launcher (Windows)
 └── third_party/project-midori the original project, used read-only (its photos + points.json)
 ```
 
 ## Run it
 
-```powershell
-cd "C:\Users\jeewa\Desktop\annotation tool"
+```bash
+cd surgical-keypoint-annotator
 python -m instrument_annotator.server
 ```
 
@@ -123,9 +129,12 @@ The dataset selector in the header lists `config/datasets.json`:
 
 | Dataset | Images | Annotations |
 |---|---|---|
+| `thumb_forceps` | `data/images/my_images/thumb_forceps/` | `data/annotations/thumb_forceps.json` |
+| `probes` | `data/images/my_images/probes/` (exact counts in `manifest.csv`; every tool is saved as type `probe`; only lower-case `.jpg` / `.jpeg` are listed) | `data/annotations/probes.json` |
+| `depressors` | `data/images/my_images/depressors/` (keypoints on photos 1 to 48; 49 to 63 are hand-counted only) | `data/annotations/depressors.json` |
 | `demo` | `data/images/demo/*.png` (synthetic) | `data/annotations/demo.json` |
 | `sample_trays` | `data/images/sample_trays/` (synthetic, exact counts in `manifest.csv`) | `data/annotations/sample_trays.json` |
-| `my_images` | `data/images/my_images/**` (your photos) | `data/annotations/my_images.json` |
+| `my_images` | other photos in `data/images/my_images/**` | `data/annotations/my_images.json` |
 | `midori_photos` | project-midori photos in `third_party/project-midori/data/photos/` | `data/annotations/midori_photos.json` |
 | `example_xml_counts` | template for XML sidecar counts (e.g. OSI26) | `data/annotations/example_xml.json` |
 
@@ -146,16 +155,53 @@ To add your own: copy photos into `data/images/my_images/` and reload the page. 
   `dir`, `object_tag`, `name_tag`, `ignore_names`, `category_map` for per-category counts), `fixed` (`value`) or
   `none`. The XML reader is Pascal-VOC style; check the tag names against your OSI26 files.
 - `metadata_rules` give a new image its initial arrangement / viewpoint (first matching rule per field).
-- `"counts_from_annotations": true` (on for `my_images`): when an image is saved as complete, its `expected_count`,
+- `"counts_from_annotations": true` (on for `thumb_forceps`, `depressors` and `my_images`): when an image is saved as complete, its `expected_count`,
   `expected_count_by_type` and `expected_count_by_category` are filled from its instances
   (`expected_count_source: "annotations"`); reopening the image clears them until it is complete again. Counts
   typed in by hand (Image details) are never overwritten. `python tools/renumber_images.py` renames a folder's
-  images to `1.jpeg, 2.jpeg, …`, carries the new names into the annotation file and fills these counts for
-  already-labelled images (`--dry-run` to preview).
+  images to `1.jpeg, 2.jpeg, …` and carries the new names into the annotation file (see
+  [Renumbering photos](#renumbering-photos)).
 - `legacy_labels` + `legacy_path_prefix`: import an old tip/handle `points.json` whose keys are relative to another
   folder (used by `midori_photos`). The old file is only read, never written.
 - The project-midori photos are not in its git repo. Unzip its data zip into `third_party/project-midori/` (see its
   `docs/DATA.md`) to see them. Without photos, annotations show on a blank canvas.
+
+### Renumbering photos
+
+`tools/renumber_images.py` renames the photos of one folder to `1.jpeg, 2.jpeg, …` (extension kept, lower-cased) and
+moves each photo's labels to its new name, so a label always stays with its photo. It also writes the counts of
+complete images (`expected_count`, `expected_count_by_type`, `expected_count_by_category`) from their instances.
+
+```bash
+python tools/renumber_images.py --dry-run                                        # print the plan, change nothing
+python tools/renumber_images.py                                                  # thumb_forceps (the default)
+python tools/renumber_images.py --dataset depressors --folder data/images/my_images/depressors
+```
+
+| Option | Default | |
+|---|---|---|
+| `--dataset` | `thumb_forceps` | dataset id in `config/datasets.json` |
+| `--folder` | `data/images/my_images/thumb_forceps` | image folder, relative to the project folder (sub-folders are not touched) |
+| `--dry-run` | off | list `old -> new` and the counts, change nothing |
+| `--datasets`, `--instruments` | `config/datasets.json`, `config/instruments.json` | other config files |
+
+- **Order.** Photos that are already numbered keep their order; every other name follows in natural order
+  (`… (2).jpeg` before `… (10).jpeg`). Running it again after new photos were added gives them the next free numbers;
+  a second run without changes prints `nothing to change`.
+- **Safety.** Before anything changes, a copy of the annotation file and an `old,new` name map go to
+  `data/annotations/.backups/renumber.<dataset>.<time>.json` and `….rename_map.csv`. It stops without changing anything
+  if the annotation file names a photo that is not in the folder (e.g. a deleted photo whose labels are still there),
+  or if a photo is not part of the dataset (e.g. an upper-case `.JPG` in `probes`, whose pattern is lower-case).
+  If a rename fails it puts the files back. The annotation file must already exist.
+- **Close the annotator page first.** A page that stays open still holds the old names, and its next save can put the
+  labels of the old photo onto the photo that now has that name. Reload with F5 afterwards.
+- **Only for datasets whose counts come from the annotations** (`thumb_forceps`, `depressors`). Not for `probes` and
+  `sample_trays`: their `manifest.csv` is keyed by the old file names and is not renamed, and the tool would replace the
+  counts from the manifest by counts from the instances. Not for `my_images` folders whose names carry the count
+  (`5_tray.jpg`): the page can no longer read that count from the name.
+- If the tool is killed in the middle (a crash, power loss or Ctrl+C; an ordinary error is rolled back), hidden files
+  `.renumber_tmp_<i>.<ext>` stay in the folder. They are photos: row `i` of the `rename_map.csv` (first data row = 0)
+  names the original file. Rename them back by hand before running the tool again, which can overwrite them.
 
 ## Annotating
 
@@ -164,7 +210,8 @@ Layout: **left** = images (✓ complete, ◐ in progress, `annotated/expected`) 
 Fit · Zoom + · Next; **right** = instrument type and subtype, numbered keypoint checklist, Visible / Occluded / Unknown,
 the count (`2 / 2`), checks and image details; **bottom** = Manage instrument definitions, Validate, Export.
 
-1. Enter your annotator ID (top right). Pick the **instrument type**.
+1. Enter your annotator ID (top right). Pick the **instrument type**. The *subtype* selector only appears for types
+   that have subtypes (not for `probe` or `unclear_tool`).
 2. Press **N** (or **+ Add instance**). The first keypoint is highlighted in the checklist.
 3. **Click** each keypoint on the image. It advances to the next keypoint automatically and draws the skeleton.
    Shift+click = occluded. `U` = the next keypoint is unknown (can't be located) and is skipped.
@@ -201,9 +248,11 @@ inferable, Unknown if it is not.
 | `Delete` | clear selected keypoint | `Shift+Delete` | delete instance |
 | `Tab` `Shift+Tab` | next / previous instance | `Esc` | cancel / deselect |
 | `Ctrl+Z` `Ctrl+Y` | undo / redo | `Ctrl+S` | save now |
-| `←` `→` / `A` `D` | previous / next image | `+` `−` wheel | zoom (wheel at cursor) |
+| `←` `→` / `A` `D` | previous / next image | `+` `−` wheel | zoom (wheel at cursor; `=` also zooms in) |
 | `0` / `F` | fit | right-drag, Space+drag | pan |
 | `S` / `H` | skeleton / annotations on-off | `?` | help |
+| `Ctrl+Enter` | save, mark the image annotated and open the next unfinished image | `[` `]` | previous / next instance (like `Shift+Tab` / `Tab`) |
+| `Backspace` | same as `Delete` | | |
 
 ## Visibility (COCO)
 
@@ -262,6 +311,32 @@ Counting and heatmap exports also carry `expected_count_by_type` from the manife
   schemas (skeleton, flip pairs as indices), for multi-channel heatmaps and instance association.
 - **coco**: categories = instrument types with keypoints and skeleton. **Boxes are derived from the keypoints**, not
   annotated (`bbox_source: derived_from_keypoints`, also stated in `info`).
+  - **Lossless.** Everything COCO has no field for is stored under `native` keys, including instruments that cannot
+    be a COCO annotation (no located keypoint, unknown type, filtered out by `--types`), which are therefore not in
+    `annotations`. Each export is converted back and compared before it is written.
+  - `keypoint_states` separates `unknown` (marked by the annotator) from `absent` (never placed).
+  - `--completed-only` puts only completed images in `images` / `annotations` (use it for training). The others are
+    kept under `native.unexported_images`.
+  - `--bbox-pad 0.06` widens the derived boxes (default 0.02 of the shorter image side; use 0.06 for depressors).
+  - Both options exist only on the command line. The page's **Export annotations** button and
+    `GET /api/export?format=coco` always export every image with padding 0.02.
+  - Category ids come from `config/coco_category_ids.json` and never change, also when `--types` leaves types out.
+    The first export after a new instrument type was added **appends the new type to that file**, so commit it.
+  - The `native` keys: `native.annotation_file` (file header without the images), `native.instrument_config` (the
+    full `config/instruments.json` of that moment), `native.unexported_images` (images left out by `--completed-only`),
+    `native.unexported_instances` (instances that cannot be COCO annotations, each with a `reason`: `unknown_type`,
+    `filtered_out`, `schema_mismatch` or `no_located_keypoint`), and `native` on every image and annotation (the
+    original record or instance and its position).
+  - Convert back: `python -m instrument_annotator.cli import-coco FILE.json --out labels.json [--config-out cfg.json]`
+    (never overwrites). Tools that rewrite COCO files may drop the `native` keys, so keep the original labels too.
+
+After labelling is finished, export each dataset:
+
+```powershell
+python -m instrument_annotator.cli export --dataset thumb_forceps --format coco --completed-only
+python -m instrument_annotator.cli export --dataset probes --format coco --completed-only
+python -m instrument_annotator.cli export --dataset depressors --format coco --completed-only --bbox-pad 0.06
+```
 
 ## Annotation file format (`schema_version` 2.0)
 
@@ -292,7 +367,8 @@ Instance status: `in_progress` / `complete` / `needs_review`. Image status: `not
 
 Atomic writes; per-image revisions (a stale save gets a conflict dialog instead of overwriting newer work); debounced
 autosave with status and retry; warning before closing with unsaved changes; unsaved edits mirrored in the browser and
-offered back on reload (never applied silently); rolling backups in `data/annotations/.backups/`; localhost only,
+offered back on reload (never applied silently); rolling backups in `data/annotations/.backups/` (at most one every 5 minutes per file, the newest 100 files named
+`<dataset>.*.json` are kept, so keep manual copies elsewhere); localhost only,
 cross-site writes refused, only image files inside the project folder are served.
 
 ## Tests
@@ -301,6 +377,9 @@ cross-site writes refused, only image files inside the project folder are served
 python -m unittest discover -s tests -t .     # core, server, view maths (node), page syntax: ~5 s
 python -m unittest tests.run_browser_e2e      # drives the page in headless Chrome/Edge (needs node 22+)
 ```
+
+3 of the 57 unit tests (`LegacyAndExportTests`) are skipped unless the project-midori `data/labels/points.json` is in
+`third_party/project-midori/`. `tools/renumber_images.py` has no automatic test.
 
 ## Known limitations
 

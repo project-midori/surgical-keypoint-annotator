@@ -96,7 +96,7 @@ After saving (and F5), the new type is in the **Instrument type** dropdown, grou
 
 ## Option B: commands (no JSON editing)
 
-Run from `C:\Users\jeewa\Desktop\annotation tool`:
+Run from the repository folder (`surgical-keypoint-annotator`):
 
 ```powershell
 # main class

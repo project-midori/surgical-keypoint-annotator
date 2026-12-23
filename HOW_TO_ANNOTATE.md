@@ -7,8 +7,8 @@ click order · 7 visibility · 8 location (cursor, point, files) · 9 count · 1
 12 save status. New classes (categories, types, subtypes): see [ADDING_CLASSES.md](ADDING_CLASSES.md).
 
 ## 1. Start
-```powershell
-cd "C:\Users\jeewa\Desktop\annotation tool"
+```bash
+cd surgical-keypoint-annotator
 python -m instrument_annotator.server
 ```
 Open **http://localhost:8780/** (or double-click `start_annotator.bat`). Keep the terminal open; `Ctrl+C` stops it.
@@ -19,7 +19,8 @@ Top bar → dataset dropdown (e.g. **Sample trays**). The **left** list shows al
 The tool opens on the first image that is not done yet.
 
 ## 3. Annotate one image
-1. **Instrument type** (right panel), e.g. *Thumb forceps*.
+1. **Instrument type** (right panel), e.g. *Thumb forceps*. The *subtype* box (5) only shows for types that have
+   subtypes (not for `probe` or `unclear_tool`).
 2. Press **N** (or **+ Add instance**).
 3. Click the keypoints in the order shown under **Keypoints** (1, 2, 3…). It moves to the next one by itself.
    - Shift+click = **occluded** (hidden, but you know where it is)
@@ -54,12 +55,12 @@ The tool opens on the first image that is not done yet.
 
 | What | Location |
 |---|---|
-| your annotations (one JSON per dataset) | `data\annotations\<dataset>.json` (e.g. `sample_trays.json`) |
-| images | `data\images\<dataset>\` |
-| expected counts per image | `data\images\<dataset>\manifest.csv` |
-| instrument types | `config\instruments.json` (edit with ⚙ *Manage instrument definitions* or `config\instrument_types\`) |
-| datasets | `config\datasets.json` |
-| backups | `data\annotations\.backups\` |
+| your annotations (one JSON per dataset) | `data/annotations/<dataset>.json` (e.g. `sample_trays.json`) |
+| images | `data/images/<dataset>/` |
+| expected counts per image | `data/images/<dataset>/manifest.csv` |
+| instrument types | `config/instruments.json` (edit with ⚙ *Manage instrument definitions* or `config/instrument_types/`) |
+| datasets | `config/datasets.json` |
+| backups | `data/annotations/.backups/` |
 
 The JSON stays on disk when you close the page or stop the server; reopening continues where you stopped.
 
@@ -67,5 +68,5 @@ The JSON stays on disk when you close the page or stop the server; reopening con
 ```powershell
 python -m instrument_annotator.cli new-dataset --id my_trays --images data/images/my_trays
 ```
-Copy the photos into `data\images\my_trays\`, fill in `manifest.csv` (count per instrument type), reload the page,
-pick the dataset. A new instrument type: see `config\instrument_types\README.md`. Everything else: `README.md`.
+Copy the photos into `data/images/my_trays/`, fill in `manifest.csv` (count per instrument type), reload the page,
+pick the dataset. A new instrument type: see `config/instrument_types/README.md`. Everything else: `README.md`.
