@@ -1,20 +1,23 @@
 # Annotation rules: probe set
 
-54 photos in `data/images/my_images/probes/`, 150 instruments: 135 slender tools, 13 retractors, 2 unclear tools.
-Dataset in the annotator: **Probe set**. Labels are saved to `data/annotations/probe_set.json`.
+54 photos in `data/images/my_images/probes/` (`1.jpeg` to `54.jpeg`), 150 instruments: 135 probes, 13 retractors
+(rakes and blades), 2 unclear tools (beaded-tip wires). **All 150 are saved as the one type `probe`.** Dataset in
+the annotator: **Probes**. Labels are saved to `data/annotations/probes.json`.
+
+Diagrams: [where the points go](img/rules/probe_points.svg), [hidden and cut-off ends](img/rules/probe_hidden.svg).
 
 ## Start
 
 ```bash
-python -m instrument_annotator.server     # restart it if it was already running
+python -m instrument_annotator.server
 ```
-Open http://localhost:8780/?dataset=probe_set and enter your annotator ID.
+Open http://localhost:8780/?dataset=probes and enter your annotator ID.
 
-## Order (numbers are the end of the file name)
+## Order
 
-1. **Single tool (18):** 15.19.04, 04 (1), 05, 05 (1), 05 (2), 06 (1), and 15.19.07 (1) to (11), plus 07 (15).
+1. **Single tool (18):** `1` to `5`, `7`, `12` to `22`, `26`.
 2. **Groups (28):** all the others.
-3. **Mixed (8):** 15.19.07 (14), (20), (32), (34), (35), (36), (37), (38).
+3. **Mixed (8):** `25`, `31`, `43`, `45` to `49`.
 
 ## What counts
 
@@ -25,18 +28,24 @@ Open http://localhost:8780/?dataset=probe_set and enter your annotator ID.
 
 ## Types and keypoints (click in this order)
 
-| Instrument | Type, subtype | 1st point | 2nd point | Mid |
+Every instrument in this set is the type **Probe**, which has no subtypes: probes, hooks, curettes and hollow
+tubes, and also the rakes, the blades and the beaded-tip wire. The types *Hand-held retractor* and *Unclear tool*
+stay registered in the tool but are not used in these labels. Tip is the working end of a rake or blade, and the
+beaded end of the wire; Back is the far end of the handle or loop, or the outer edge of the end ring.
+`manifest.csv` has one `probe` count per photo; the kind of tool is only in its notes.
+
+| Instrument | Saved as | 1st point (Tip) | 2nd point (Back) | Mid |
 |---|---|---|---|---|
-| Probe with an eye | slender, eyed_probe | Tip: thin end without the eye | Back: far end of the eye paddle, not the hole | no |
-| Probe with no eye | slender, plain_probe | see "Probe ends you cannot tell apart" | | no |
-| Hook | slender, hook | Tip: outermost point of the bend | Back: end of the handle | no |
-| Curette | slender, curette | Tip: outermost point of the spoon rim | Back: end of the handle | no |
-| Hollow tube | slender, hollow_tube | Tip: curved open end | Back: end of the metal at the straight end, not the plug | **yes**, apex of the bend |
-| Rake, 1 prong | retractor, rake | Working end: tip of the prong | Back end: outer edge of the loop | no |
-| Rake, 2 prongs | retractor, rake | Working end: midway between the prong tips | Back end: outer edge of the loop | no |
-| Blade with ring-and-loop handle | retractor, loop_blade | Working end: middle of the blade's far edge | Back end: outer edge of the loop | no |
-| Angled blade, other handle (07 (10)) | retractor, handled_blade | Working end: far end of the blade | Back end: far end of the handle | **yes**, the corner |
-| Beaded-tip wire with two rings | unclear | End 1: beaded tip | End 2: outer edge of the end ring | none |
+| Probe with an eye | Probe | Tip: thin end without the eye | Back: far end of the eye paddle, not the hole | no |
+| Probe with no eye | Probe | see "Probe ends you cannot tell apart" | | no |
+| Hook | Probe | Tip: outermost point of the bend | Back: end of the handle | no |
+| Curette | Probe | Tip: outermost point of the spoon rim | Back: end of the handle | no |
+| Hollow tube | Probe | Tip: curved open end | Back: end of the metal at the straight end, not the plug | **yes**, apex of the bend |
+| Rake, 1 prong | Probe | Working end: tip of the prong | Back end: outer edge of the loop | no |
+| Rake, 2 prongs | Probe | Working end: midway between the prong tips | Back end: outer edge of the loop | no |
+| Blade with ring-and-loop handle | Probe | Working end: middle of the blade's far edge | Back end: outer edge of the loop | no |
+| Angled blade, other handle (`21`) | Probe | Working end: far end of the blade | Back end: far end of the handle | **yes**, the corner |
+| Beaded-tip wire with two rings (`26`) | Probe | Beaded tip | Outer edge of the end ring | no |
 
 Put each point on the centre line of the metal, at its outermost visible edge. Never click the shadow.
 
@@ -47,22 +56,22 @@ Put each point on the centre line of the metal, at its outermost visible edge. N
 | End is visible | click |
 | End is hidden under another tool, and you can tell where it is from the shaft | Shift+click (occluded) |
 | End is hidden and you would be guessing | `U` (unknown) |
-| End is outside the photo | `U` (unknown). Never click the photo edge as a stand-in |
+| End is outside the photo | `U` (unknown). Never click the photo edge as a stand-in (six saved points are an exception, see the end of this page) |
 
-`unclear` is for an instrument whose **kind** you cannot tell. A hidden end alone does not make a tool unclear.
+A hidden end alone does not make a tool unclear. If you cannot tell the kind of an instrument at all, still save it
+as Probe and describe it in the instance notes.
 
 ## Probe ends you cannot tell apart
 
 Some probes lie on edge, so the eye paddle looks as thin as the other end.
 1. Zoom in and look for the eye hole or a flattened, longer thickening. If you find it, that end is Back.
-2. If you cannot, set subtype **unknown**, put Tip on the end nearer the top of the photo (left end if level),
+2. If you cannot, put Tip on the end nearer the top of the photo (left end if level),
    and write `ends_ambiguous` in the instance notes.
 
 ## Tool controls
 
 - `N` new instance. Click Tip, click Back, then **press Enter** when there is no Mid. Without Enter, your next
   click is saved as Mid of the same tool.
-- **Check the subtype for every instrument.** The last choice carries over to the next one.
 - If the **Tip** is outside the photo: press `2`, click Back, press `U`, then Enter.
 - Flat-on-its-side view: write `pose=edge` in the instance notes.
 - `R` flags an instance you are unsure about.
@@ -72,11 +81,29 @@ Some probes lie on edge, so the eye paddle looks as thin as the other end.
 
 | Photo | Note |
 |---|---|
-| 15.19.07 (24) | right-hand probe: **Tip** is outside the top edge |
-| 15.19.07 (25) | lowest probe: **Tip** is outside the bottom edge |
-| 15.19.07 (31) | one probe: **Back** (eye end) is outside the bottom edge |
-| 15.19.06 (1) | no eye visible: likely an `ends_ambiguous` case |
-| 15.19.07 (40), (41), (42) | probes lying against or across each other: trace each shaft from one end to the other |
-| 15.19.07 (8) | curette handle touches the left edge but its end is inside the photo: click it |
+| `35` | right-hand probe: **Tip** is outside the top edge |
+| `36` | lowest probe: **Tip** is outside the bottom edge |
+| `42` | one probe: **Back** (eye end) is outside the bottom edge |
+| `7` | no eye visible: likely an `ends_ambiguous` case |
+| `51`, `52`, `53` | probes lying against or across each other: trace each shaft from one end to the other |
+| `19` | curette handle touches the left edge but its end is inside the photo: click it |
 
 For cut-off tools the checker warns "missing required keypoint". That is expected.
+
+## Exceptions in the saved labels
+
+Three points that were first left unknown (`U`) were set on 22 December 2026, so no probe in the saved file lacks
+a point:
+
+| Photo | Instance | Point | Saved as |
+|---|---|---|---|
+| `35` | `inst_002` | Tip | on the top edge of the photo (y = 0), occluded |
+| `36` | `inst_004` | Tip | on the bottom edge of the photo (y = 720), occluded |
+| `42` | `inst_003` | Back | on the bottom edge of the photo (y = 1280), visible |
+
+These points sit on the photo edge, not on the real end of the tool, and photo `42` marks its edge point as
+visible while `35` and `36` mark theirs as occluded. Do not copy them as a pattern: on new photos use `U`.
+
+Four instances still have the status `in_progress` although their photos are complete: `25` (`inst_003`), `35`
+(`inst_002`), `36` (`inst_004`) and `42` (`inst_003`). Their points are final; the checker therefore warns
+`image_complete_with_open_instances` for these photos.
